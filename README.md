@@ -223,6 +223,13 @@ trusted on *real* field photos, which is why the field study comes first.
 - **Farmer dashboard:** welcome, big scan buttons, weather, feature cards and recent activity (scans, farm records,
   weather alerts). Phone bottom bar: Home, My Farm, Scan, Assistant, More.
 - **Weather page:** 7-day forecast for a district or village, rain, frost, heat and wind alerts, source and update time.
+- **Farming guide and calendar:** Gilgit-Baltistan crops first (apple and cherry pages from the scanner's sourced disease
+  entries; apricot honestly PENDING until a source is checked), tips, disease library, and a calendar of the crop's
+  stages with your own dates from My Farm (GB month-by-month dates PENDING: they depend on altitude).
+- **Languages:** English and Urdu; Shina and Balti can be chosen but show Urdu with a "translation pending" notice until
+  qualified translators add reviewed text (never machine-made).
+- **Offline:** the app, farming knowledge and reports you opened work without internet, as does My Farm. Scanning and
+  the assistant need the server; the app says so clearly.
 - **Live Scan:** point the camera at a leaf and the answer appears on screen within about a second, with a scan box
   that turns green when 2 of the last 3 frames agree, a live heatmap, flashlight and camera switch. Works on laptops
   (webcam) and phones (back camera); one tap saves a full report.
@@ -231,7 +238,7 @@ trusted on *real* field photos, which is why the field study comes first.
 - **Be honest:** "Not sure, please consult an agriculture expert" and "unsupported" warnings (non-leaves, crops such as apricot that the model does not know).
 - **Remember:** My Scoutings history (search, filter, compare with a reference photo, delete, feedback) and a dashboard computed only from your saved scans.
 - **Learn:** a disease library (symptoms, spread, cultural management, cited extension sources) and Field Intelligence (the research results).
-- **Accessible:** English and Urdu (right-to-left), phone layout, installable PWA. There are no accounts, and GPS/EXIF data is removed from every photo.
+- **Accessible:** English and Urdu (right-to-left), phone layout, installable PWA. Farmers need no account, and GPS/EXIF data is removed from every photo.
 
 ## Model and data
 <!-- BEGIN:quick_metrics -->

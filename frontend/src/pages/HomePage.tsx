@@ -31,6 +31,7 @@ import { asNumber, formatDate, percent } from "../lib/format";
 import { useDistrict } from "../state/district";
 import { useFarm } from "../state/farm";
 import { LeafMark } from "../components/Logo";
+import { LanguagePicker } from "../components/LanguagePicker";
 import { ACTIVITY_ICONS } from "./FarmPage";
 
 export function KeyFacts() {
@@ -179,7 +180,7 @@ function RecentActivity() {
 }
 
 function Welcome() {
-  const { t, lang, setLang } = useI18n();
+  const { t } = useI18n();
   const farm = useFarm();
   const name = farm.profile?.data.farmerName;
   return (
@@ -190,20 +191,7 @@ function Welcome() {
         <p className="text-sm text-gray-600">{t("home.welcomeLead")}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex overflow-hidden rounded-xl border border-gray-300" role="group" aria-label={t("home.language")}>
-          {(["en", "ur"] as const).map((code) => (
-            <button
-              key={code}
-              type="button"
-              onClick={() => setLang(code)}
-              aria-pressed={lang === code}
-              className={`min-h-11 px-4 font-semibold ${lang === code ? "bg-brand-700 text-white" : "bg-white text-gray-800"} ${code === "ur" ? "urdu" : ""}`}
-              data-testid={`welcome-lang-${code}`}
-            >
-              {code === "en" ? "English" : "اردو"}
-            </button>
-          ))}
-        </div>
+        <LanguagePicker />
         <Link to="/farm" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-brand-700 px-4 font-semibold text-brand-800 hover:bg-brand-50" data-testid="welcome-profile">
           <UserRound className="h-4 w-4" aria-hidden="true" />
           {name ? t("home.myProfile") : t("home.setProfile")}
@@ -241,7 +229,7 @@ export function FarmerDashboard() {
           <Tile to="/farm" testId="tile-farm" icon={<Tractor className="h-7 w-7" />} title={t("nav.farm")} titleUr="میرا فارم" body={t("home.farmBody")} />
           <Tile to="/weather" testId="tile-weather" icon={<CloudSun className="h-7 w-7" />} title={t("weather.pageTitle")} titleUr="موسم کی پیش گوئی" body={t("home.weatherBody")} />
           <Tile to="/assistant" testId="tile-assistant" icon={<Bot className="h-7 w-7" />} title={t("assistant.title")} titleUr="زرعی اے آئی اسسٹنٹ" body={t("home.assistantBody")} />
-          <Tile to="/crops" testId="tile-crops" icon={<Wheat className="h-7 w-7" />} title={t("crops.title")} titleUr="فصلوں کی معلومات" body={t("home.cropsBody")} />
+          <Tile to="/guide" testId="tile-crops" icon={<Wheat className="h-7 w-7" />} title={t("guide.title")} titleUr="کاشتکاری کی رہنمائی" body={t("home.cropsBody")} />
         </div>
       </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">

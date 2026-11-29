@@ -1,13 +1,22 @@
 {
   "meta": {
-    "version": "2026-11-26",
+    "version": "2026-11-29",
     "status": "AI-drafted from the cited sources (FAO, IRRI, provincial agriculture departments, Pakistani research journals, university extension). Must be reviewed by an agriculture expert and a native Urdu speaker before field use.",
     "needs_review": true,
     "content_rules": "Cultural practices and when to ask for help. No product or active-ingredient names, doses or spray schedules, even where a source mentions them.",
     "scanner_note": {
       "en": "The scanner only recognises the crops and diseases it was trained on. For other crops, use this page as a guide and ask your agriculture extension officer.",
       "ur": "اسکینر صرف انہی فصلوں اور بیماریوں کو پہچانتا ہے جن پر اسے تربیت دی گئی ہے۔ دوسری فصلوں کے لیے یہ صفحہ رہنمائی کے طور پر استعمال کریں اور محکمہ زراعت کے زرعی افسر سے مشورہ کریں۔"
-    }
+    },
+    "gb_crops": [
+      "potato",
+      "wheat",
+      "maize",
+      "apple",
+      "cherry",
+      "apricot",
+      "tomato"
+    ]
   },
   "crops": [
     {
@@ -518,6 +527,204 @@
         "https://www.ndsu.edu/agriculture/ag-hub/publications/early-blight-potato"
       ],
       "needs_review": true
+    },
+    {
+      "id": "apple",
+      "name": {
+        "en": "Apple",
+        "ur": "سیب"
+      },
+      "season": {
+        "en": "Fruit tree (perennial)",
+        "ur": "پھل دار درخت (کئی سال تک چلنے والا)"
+      },
+      "scanner_classes": [
+        "Apple___Apple_scab",
+        "Apple___Black_rot",
+        "Apple___Cedar_apple_rust",
+        "Apple___healthy"
+      ],
+      "summary": {
+        "en": "A fruit tree. The scanner recognises apple scab, black rot, cedar apple rust and healthy leaves. The guidance below comes from the scanner's disease pages, with their sources.",
+        "ur": "پھل دار درخت۔ اسکینر سیب کا کھرنڈ (ایپل اسکیب)، سیب کی سیاہ سڑن (بلیک راٹ)، سیب کی کنگی (سیڈر ایپل رسٹ) اور صحت مند پتوں کو پہچانتا ہے۔ نیچے دی گئی رہنمائی اسکینر کے بیماریوں والے صفحات سے ہے، ان کے حوالوں کے ساتھ۔"
+      },
+      "diseases": [
+        {
+          "name": {
+            "en": "Apple scab",
+            "ur": "سیب کا کھرنڈ (ایپل اسکیب)"
+          },
+          "symptoms": {
+            "en": "Olive-green to brown, velvety spots on leaves",
+            "ur": "پتوں پر زیتونی سبز سے بھورے رنگ کے مخملی دھبے"
+          },
+          "prevention": {
+            "en": [
+              "Rake up fallen leaves in autumn and destroy or thoroughly compost them",
+              "Prune to open the canopy so leaves dry quickly",
+              "Remove suckers and crowded interior shoots"
+            ],
+            "ur": [
+              "خزاں میں گرے ہوئے پتے جمع کر کے تلف کریں یا اچھی طرح کمپوسٹ کریں",
+              "کانٹ چھانٹ کر کے درخت کا چھتر کھلا رکھیں تاکہ پتے جلد خشک ہوں",
+              "جڑ سے نکلنے والی شاخیں اور اندر کی گھنی شاخیں نکال دیں"
+            ]
+          },
+          "scanner_class": "Apple___Apple_scab"
+        },
+        {
+          "name": {
+            "en": "Black rot",
+            "ur": "سیب کی سیاہ سڑن (بلیک راٹ)"
+          },
+          "symptoms": {
+            "en": "Small purple leaf spots that turn brown in the centre with a purple edge (frog-eye)",
+            "ur": "پتوں پر چھوٹے جامنی دھبے جن کا درمیان بھورا اور کنارہ جامنی ہو جاتا ہے (مینڈک کی آنکھ)"
+          },
+          "prevention": {
+            "en": [
+              "Remove mummified fruit from trees and from the ground",
+              "Prune out dead wood and cankered branches in the dormant season and destroy them",
+              "Clean up prunings and fallen fruit around the trees"
+            ],
+            "ur": [
+              "سوکھے (ممی) پھل درختوں اور زمین سے ہٹا دیں",
+              "سردیوں کے آرام کے موسم میں مردہ لکڑی اور زخمی شاخیں کاٹ کر تلف کریں",
+              "درختوں کے گرد کٹی ہوئی شاخیں اور گرا ہوا پھل صاف کریں"
+            ]
+          },
+          "scanner_class": "Apple___Black_rot"
+        },
+        {
+          "name": {
+            "en": "Cedar apple rust",
+            "ur": "سیب کی کنگی (سیڈر ایپل رسٹ)"
+          },
+          "symptoms": {
+            "en": "Small greenish-yellow spots that enlarge and turn orange-yellow, often with a red border",
+            "ur": "چھوٹے سبزی مائل پیلے دھبے جو بڑھ کر نارنجی پیلے ہو جاتے ہیں، اکثر سرخ کنارے کے ساتھ"
+          },
+          "prevention": {
+            "en": [
+              "Plant rust-resistant apple varieties",
+              "Where practical, remove nearby junipers/red cedars or the galls on them",
+              "Inspect junipers in late winter and prune off galls before spring rains"
+            ],
+            "ur": [
+              "کنگی کے خلاف مزاحمتی اقسام کے سیب لگائیں",
+              "جہاں ممکن ہو قریبی جونیپر/صنوبر یا ان پر بنی گانٹھیں ہٹا دیں",
+              "سردیوں کے آخر میں جونیپر دیکھیں اور بہار کی بارشوں سے پہلے گانٹھیں کاٹ دیں"
+            ]
+          },
+          "scanner_class": "Apple___Cedar_apple_rust"
+        }
+      ],
+      "seasonal_care": {
+        "en": [
+          "Rake up fallen leaves in autumn and destroy or thoroughly compost them",
+          "Remove mummified fruit from trees and from the ground",
+          "Plant rust-resistant apple varieties"
+        ],
+        "ur": [
+          "خزاں میں گرے ہوئے پتے جمع کر کے تلف کریں یا اچھی طرح کمپوسٹ کریں",
+          "سوکھے (ممی) پھل درختوں اور زمین سے ہٹا دیں",
+          "کنگی کے خلاف مزاحمتی اقسام کے سیب لگائیں"
+        ]
+      },
+      "sources": [
+        "https://www.umass.edu/agriculture-food-environment/landscape/fact-sheets/apple-scab",
+        "https://cals.cornell.edu/integrated-pest-management/outreach-education/fact-sheets/apple-scab-fruit-fact-sheet",
+        "https://www.extension.purdue.edu/extmedia/bp/bp-1-w.pdf",
+        "https://ohioline.osu.edu/factsheet/plpath-fru-07",
+        "https://extension.psu.edu/pome-fruit-disease-black-rot-and-frogeye-leaf-spot",
+        "https://publications.ca.uky.edu/sites/publications.ca.uky.edu/files/ppfs-fr-t-03.pdf",
+        "https://ohioline.osu.edu/factsheet/plpath-fru-02",
+        "https://extension.okstate.edu/fact-sheets/cedar-apple-rust.html",
+        "https://www.umass.edu/agriculture-food-environment/fruit/fact-sheets/apple-ipm-cedar-apple-rust"
+      ],
+      "needs_review": true,
+      "derived_from": "diseases.json / diseases_ur.json entries of the scanner classes (no new claims)"
+    },
+    {
+      "id": "cherry",
+      "name": {
+        "en": "Cherry",
+        "ur": "چیری"
+      },
+      "season": {
+        "en": "Fruit tree (perennial)",
+        "ur": "پھل دار درخت (کئی سال تک چلنے والا)"
+      },
+      "scanner_classes": [
+        "Cherry_(including_sour)___Powdery_mildew",
+        "Cherry_(including_sour)___healthy"
+      ],
+      "summary": {
+        "en": "A fruit tree. The scanner recognises powdery mildew and healthy leaves. The guidance below comes from the scanner's disease pages, with their sources.",
+        "ur": "پھل دار درخت۔ اسکینر چیری کی سفوفی پھپھوندی (پاؤڈری ملڈیو) اور صحت مند پتوں کو پہچانتا ہے۔ نیچے دی گئی رہنمائی اسکینر کے بیماریوں والے صفحات سے ہے، ان کے حوالوں کے ساتھ۔"
+      },
+      "diseases": [
+        {
+          "name": {
+            "en": "Powdery mildew",
+            "ur": "چیری کی سفوفی پھپھوندی (پاؤڈری ملڈیو)"
+          },
+          "symptoms": {
+            "en": "White, powdery patches on leaves, often first on young leaves",
+            "ur": "پتوں پر سفید سفوف جیسے دھبے، اکثر پہلے نئے پتوں پر"
+          },
+          "prevention": {
+            "en": [
+              "Prune to let air and sunlight into the canopy",
+              "Remove root suckers and water sprouts, which are very susceptible",
+              "Avoid excess nitrogen fertilizer that causes soft new growth"
+            ],
+            "ur": [
+              "کانٹ چھانٹ کر کے چھتر میں ہوا اور دھوپ آنے دیں",
+              "جڑ سے نکلنے والی اور سیدھی اوپر جانے والی نرم شاخیں نکال دیں، یہ بہت حساس ہوتی ہیں",
+              "زیادہ نائٹروجن کھاد سے بچیں جو نرم نئی بڑھوتری پیدا کرتی ہے"
+            ]
+          },
+          "scanner_class": "Cherry_(including_sour)___Powdery_mildew"
+        }
+      ],
+      "seasonal_care": {
+        "en": [
+          "Prune to let air and sunlight into the canopy"
+        ],
+        "ur": [
+          "کانٹ چھانٹ کر کے چھتر میں ہوا اور دھوپ آنے دیں"
+        ]
+      },
+      "sources": [
+        "https://treefruit.wsu.edu/?p=24610"
+      ],
+      "needs_review": true,
+      "derived_from": "diseases.json / diseases_ur.json entries of the scanner classes (no new claims)"
+    },
+    {
+      "id": "apricot",
+      "name": {
+        "en": "Apricot",
+        "ur": "خوبانی"
+      },
+      "season": {
+        "en": "Fruit tree (perennial)",
+        "ur": "پھل دار درخت (کئی سال تک چلنے والا)"
+      },
+      "scanner_classes": [],
+      "summary": {
+        "en": "PENDING: verified apricot disease guidance has not been added yet, because its sources could not be checked for this version. The scanner does not recognise apricot leaves. Please ask your local agriculture extension officer.",
+        "ur": "زیرِ التوا: خوبانی کی بیماریوں کی تصدیق شدہ رہنمائی ابھی شامل نہیں کی گئی، کیونکہ اس ورژن کے لیے اس کے حوالے جانچے نہیں جا سکے۔ اسکینر خوبانی کے پتے نہیں پہچانتا۔ براہِ کرم اپنے مقامی زرعی توسیعی افسر سے رابطہ کریں۔"
+      },
+      "diseases": [],
+      "seasonal_care": {
+        "en": [],
+        "ur": []
+      },
+      "sources": [],
+      "needs_review": true,
+      "status": "pending"
     },
     {
       "id": "maize",

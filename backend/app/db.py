@@ -8,7 +8,18 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, LargeBinary, String, create_engine, event
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    create_engine,
+    event,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 
@@ -85,6 +96,23 @@ class FarmPhoto(Base):
     owner: Mapped[str] = mapped_column(String(64), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     image_jpeg: Mapped[bytes] = mapped_column(LargeBinary)
+
+
+class Translation(Base):
+    """One interface string in a local language (Shina, Balti, or a correction to the Urdu).
+
+    Written by a translator (draft) and served to the app only after a reviewer approves it (reviewed):
+    no machine-made text is ever served for Shina or Balti."""
+
+    __tablename__ = "translations"
+
+    lang: Mapped[str] = mapped_column(String(8), primary_key=True)
+    key: Mapped[str] = mapped_column(String(120), primary_key=True)
+    value: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(12), default="draft")  # draft | reviewed
+    author: Mapped[str] = mapped_column(String(60), default="")
+    reviewer: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 def init_db(db_url: str) -> sessionmaker:

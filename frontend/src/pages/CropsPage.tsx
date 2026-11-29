@@ -39,12 +39,18 @@ export function CropsPage() {
                   </div>
                   <p className="text-sm text-gray-700">{crop.summary.en}</p>
                   <Ur className="text-sm text-gray-700">{crop.summary.ur}</Ur>
-                  <span
-                    className={`mt-auto inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${crop.scanner_supported ? "bg-brand-100 text-brand-800" : "bg-gray-100 text-gray-700"}`}
-                  >
-                    <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
-                    {crop.scanner_supported ? t("crops.scannerYes") : t("crops.scannerNo")}
-                  </span>
+                  {crop.status === "pending" ? (
+                    <span className="mt-auto inline-flex w-fit items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">
+                      {t("field.pending")}
+                    </span>
+                  ) : (
+                    <span
+                      className={`mt-auto inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${crop.scanner_supported ? "bg-brand-100 text-brand-800" : "bg-gray-100 text-gray-700"}`}
+                    >
+                      <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
+                      {crop.scanner_supported ? t("crops.scannerYes") : t("crops.scannerNo")}
+                    </span>
+                  )}
                 </Link>
               </li>
             ))}
@@ -80,7 +86,7 @@ export function CropDetailPage() {
         <Card className="space-y-7" data-testid="crop-detail">
           <section className="space-y-3">
             <BiHeading level={2} en="About this crop" ur="فصل کے بارے میں" icon={<Leaf className="h-6 w-6 text-brand-700" aria-hidden="true" />} />
-            <BiText text={c.summary} />
+            <BiText className={c.status === "pending" ? "rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-950" : ""} text={c.summary} />
             <BiText className="text-sm text-gray-600" text={c.season} />
             {c.needs_review && (
               <p className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
@@ -89,6 +95,7 @@ export function CropDetailPage() {
               </p>
             )}
           </section>
+          {c.diseases.length > 0 && (
           <section className="space-y-4">
             <BiHeading level={2} en="Common diseases" ur="عام بیماریاں" icon={<ShieldAlert className="h-6 w-6 text-brand-700" aria-hidden="true" />} />
             {c.diseases.map((d) => (
@@ -102,10 +109,13 @@ export function CropDetailPage() {
               </div>
             ))}
           </section>
-          <section className="space-y-3">
-            <BiHeading level={2} en="Seasonal care" ur="موسمی دیکھ بھال" icon={<CalendarDays className="h-6 w-6 text-brand-700" aria-hidden="true" />} />
-            <BiList list={c.seasonal_care} />
-          </section>
+          )}
+          {c.seasonal_care.en.length > 0 && (
+            <section className="space-y-3">
+              <BiHeading level={2} en="Seasonal care" ur="موسمی دیکھ بھال" icon={<CalendarDays className="h-6 w-6 text-brand-700" aria-hidden="true" />} />
+              <BiList list={c.seasonal_care} />
+            </section>
+          )}
           <section className="space-y-3 rounded-xl bg-brand-50 p-4">
             <BiHeading en="Scan this crop" ur="اس فصل کو اسکین کریں" icon={<ScanLine className="h-5 w-5 text-brand-700" aria-hidden="true" />} />
             {c.scanner_diseases.length ? (

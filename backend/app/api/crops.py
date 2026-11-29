@@ -22,6 +22,7 @@ def list_crops(library: CropLibrary = Depends(get_crops)) -> dict:
             "summary": c["summary"],
             "scanner_supported": bool(c.get("scanner_classes")),
             "diseases": [d["name"] for d in c.get("diseases", [])],
+            "status": c.get("status", "ready"),  # "pending": no verified guidance yet
         }
         for c in library.crops
     ]

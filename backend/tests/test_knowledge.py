@@ -78,7 +78,15 @@ def test_no_product_names_or_doses(name, payload):
 def test_crops_cover_the_brief_and_are_sourced_and_bilingual():
     ids = {c["id"] for c in CROPS["crops"]}
     assert {"wheat", "rice", "cotton", "sugarcane", "tomato", "potato", "maize", "mango", "citrus"} <= ids
+    assert {"apple", "cherry", "apricot"} <= ids  # Gilgit-Baltistan fruit crops
     for crop in CROPS["crops"]:
+        if crop.get("status") == "pending":
+            # no verified source yet: no guidance at all, and the page says so (never invented)
+            assert not crop["diseases"] and not crop["seasonal_care"]["en"] and not crop["sources"], crop[
+                "id"
+            ]
+            assert crop["summary"]["en"].startswith("PENDING"), crop["id"]
+            continue
         assert crop["sources"] and all(u.startswith("https://") for u in crop["sources"]), crop["id"]
         assert crop["needs_review"] is True
         for field in ("name", "season", "summary"):

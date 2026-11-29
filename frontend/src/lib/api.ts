@@ -229,6 +229,8 @@ export interface CropSummary {
   summary: Bilingual;
   scanner_supported: boolean;
   diseases: Bilingual[];
+  /** "pending": no verified guidance yet (shown as PENDING, never invented). */
+  status?: "ready" | "pending";
 }
 
 export interface CropDisease {
@@ -244,7 +246,8 @@ export interface CropDetail extends Omit<CropSummary, "diseases" | "scanner_supp
   scanner_diseases: { id: string; name: Bilingual }[];
   sources: string[];
   needs_review: boolean;
-  meta: { scanner_note?: Bilingual; status?: string };
+  status?: "ready" | "pending";
+  meta: { scanner_note?: Bilingual; status?: string; gb_crops?: string[] };
 }
 
 export interface Tip {
@@ -417,7 +420,7 @@ export const api = {
     request<{ items: DiseaseSummary[]; crops: string[] }>(`/api/diseases${query(params)}`),
   disease: (id: string) => request<DiseaseDetail>(`/api/diseases/${encodeURIComponent(id)}`),
   fieldIntel: () => request<FieldIntel>("/api/field-intelligence"),
-  crops: () => request<{ items: CropSummary[]; meta: { scanner_note?: Bilingual } }>("/api/crops"),
+  crops: () => request<{ items: CropSummary[]; meta: { scanner_note?: Bilingual; gb_crops?: string[] } }>("/api/crops"),
   crop: (id: string) => request<CropDetail>(`/api/crops/${encodeURIComponent(id)}`),
   tips: () => request<{ items: Tip[]; meta: { sources: string[] } }>("/api/tips"),
   weather: (params: { district?: string; lat?: number; lon?: number; days?: number }) => request<Weather>(`/api/weather${query(params)}`),

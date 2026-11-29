@@ -10,6 +10,7 @@ from app.api import (
     farm,
     field_intel,
     health,
+    i18n,
     predict,
     scans,
     stats,
@@ -27,6 +28,7 @@ for module in (
     assistant,
     weather,
     farm,
+    i18n,
     field_intel,
     contribute,
 ):

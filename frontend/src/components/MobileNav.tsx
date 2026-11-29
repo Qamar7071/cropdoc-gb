@@ -5,7 +5,8 @@ import { NavLink } from "react-router";
 
 import { useI18n } from "../i18n";
 import { MORE_ITEMS } from "./navItems";
-import { DistrictSelect, LanguageToggle } from "./TopBar";
+import { LanguagePicker } from "./LanguagePicker";
+import { DistrictSelect } from "./TopBar";
 
 const itemClass = ({ isActive }: { isActive: boolean }) =>
   `flex min-h-14 flex-1 flex-col items-center justify-end gap-0.5 py-2 text-[11px] font-semibold ${isActive ? "text-brand-700" : "text-gray-600"}`;
@@ -72,7 +73,7 @@ export function MobileNav() {
             </ul>
             <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-brand-900 p-3">
               <DistrictSelect compact />
-              <LanguageToggle />
+              <LanguagePicker variant="select" />
             </div>
           </div>
         </div>

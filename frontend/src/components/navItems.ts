@@ -1,5 +1,5 @@
 /* Navigation entries shared by the phone bottom bar ("More" sheet) and the desktop top bar. */
-import { BarChart3, BookOpen, CloudSun, FlaskConical, History, Info, Lightbulb, ScanLine, Wheat, type LucideIcon } from "lucide-react";
+import { BarChart3, BookOpen, CalendarDays, CloudSun, FlaskConical, History, Info, Lightbulb, ScanLine, Sprout, type LucideIcon } from "lucide-react";
 
 export interface NavEntry {
   to: string;
@@ -10,7 +10,8 @@ export interface NavEntry {
 /** Everything that is not in the bottom bar (Home, My Farm, Scan, Assistant). */
 export const MORE_ITEMS: NavEntry[] = [
   { to: "/weather", key: "nav.weather", icon: CloudSun },
-  { to: "/crops", key: "nav.crops", icon: Wheat },
+  { to: "/guide", key: "nav.guide", icon: Sprout },
+  { to: "/calendar", key: "nav.calendar", icon: CalendarDays },
   { to: "/tips", key: "nav.tips", icon: Lightbulb },
   { to: "/history", key: "nav.history", icon: History },
   { to: "/scanner", key: "nav.scanner", icon: ScanLine },

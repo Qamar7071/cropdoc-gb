@@ -324,3 +324,29 @@ the browser's speech service is used), read-aloud (only when the phone has a voi
 (list, reopen, delete all), and every answer is labelled "Verified CropDoc knowledge" or "AI-written … check with an
 expert". **Found and fixed by the new phone-width test:** the assistant page was 28 px wider than a 390 px phone (the
 input row could not shrink), which also pushed the fixed bottom bar off screen.
+
+## 2026-11-29 · D34 Shina and Balti: offered, but never machine-translated
+The brief asks for Shina and Balti and also says "do not generate fake translations". There are no reliable machine
+translators or reviewed resources for these languages here, so: both are selectable (ISO 639-3 codes `scl`, `bft`,
+right-to-left), every string falls back to Urdu, then English, and a notice says "translation pending" in Urdu and
+English. Qualified translators add strings as drafts; only reviewer-approved strings are served by `/api/i18n/{lang}`
+(table `translations`; the admin page comes in Phase 7). The same path can correct the machine-written Urdu.
+
+## 2026-11-29 · D35 Offline: what works without a connection, and what does not
+The service worker keeps the app itself (cache first for hashed assets), farming knowledge (crops, tips, disease
+library, translations: "stale while revalidate", i.e. shown at once from the phone and refreshed in the background),
+and scan reports already opened (network first, phone copy when offline). My Farm works offline through IndexedDB
+(D32). Never cached: predictions, the assistant, farm sync and every other request that changes data. **Disease
+detection needs the server** (the model runs there), so offline the scanner says so instead of failing vaguely, and a
+banner explains what still works. Verified by an e2e test that goes offline through Chromium's real service worker.
+
+## 2026-11-29 · D36 Farming guide and calendar: only sourced content, apricot and GB dates PENDING
+**Guide:** one hub for crop pages (Gilgit-Baltistan crops first), disease library, tips, weather and the calendar.
+**Apple and cherry** crop pages are generated from the scanner's own disease entries (`diseases.json` /
+`diseases_ur.json`, with their sources): no new claims. **Apricot is PENDING:** University of California IPM pages
+were the intended sources; the session could not read them (first the network blocked the host; after it was allowed,
+the page fetch tool still could not resolve it, and a direct download was refused by the session's safety check), so
+no apricot guidance was written. **Calendar:** for each crop, the eight stages of the year (land preparation to
+storage) with lines from the crop page and the FAO-based tips (each labelled with its origin), plus the farmer's own
+dates from My Farm. Month-by-month dates for Gilgit-Baltistan are PENDING: they change with altitude and need a
+verified local source.

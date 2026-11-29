@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router";
 
 import { Footer } from "./components/Footer";
+import { TranslationNotice } from "./components/LanguagePicker";
+import { OfflineBanner } from "./components/OfflineBanner";
 import { MobileNav } from "./components/MobileNav";
 import { TopBar } from "./components/TopBar";
 import { Skeleton } from "./components/ui";
@@ -18,6 +20,8 @@ import { ScanDetailPage } from "./pages/ScanDetailPage";
 import { ScannerPage } from "./pages/ScannerPage";
 import { TipsPage } from "./pages/TipsPage";
 import { WeatherPage } from "./pages/WeatherPage";
+import { GuidePage } from "./pages/GuidePage";
+import { CalendarPage } from "./pages/CalendarPage";
 
 // The two chart pages load their code (and the chart library) only when opened: a smaller first download on
 // slow mobile data. Everything a farmer needs first (scan, report, assistant, crops, tips) stays in the main file.
@@ -47,6 +51,8 @@ export function App() {
     <div className="flex min-h-screen flex-col">
       <ScrollToTop />
       <TopBar />
+      <TranslationNotice />
+      <OfflineBanner />
       <main className="flex-1" id="main">
         <Suspense fallback={<PageLoading />}>
           <Routes>
@@ -60,6 +66,8 @@ export function App() {
             <Route path="/farm" element={<FarmPage />} />
             <Route path="/farm/fields/:id" element={<FieldPage />} />
             <Route path="/weather" element={<WeatherPage />} />
+            <Route path="/guide" element={<GuidePage />} />
+            <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/library/:id" element={<DiseaseDetailPage />} />

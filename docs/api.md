@@ -133,8 +133,10 @@ and empty lists.
 ## Crop information and farming tips
 Bilingual (English + Urdu) reference content for 9 important Pakistani crops, from cited sources
 (`backend/app/data/crops.json`, `tips.json`; `needs_review: true` until an expert checks them).
-- `GET /api/crops` returns `{items:[{id, name{en,ur}, season, summary, scanner_supported, diseases}], meta}`.
-  Crops: wheat, rice, cotton, sugarcane, tomato, potato, maize, mango, citrus.
+- `GET /api/crops` returns `{items:[{id, name{en,ur}, season, summary, scanner_supported, diseases, status}], meta}`.
+  Crops: wheat, rice, cotton, sugarcane, tomato, potato, apple, cherry, apricot, maize, mango, citrus
+  (`meta.gb_crops` lists the Gilgit-Baltistan crops). `status: "pending"` (apricot) = no verified guidance yet:
+  the entry has no diseases or care lines, only a PENDING summary.
 - `GET /api/crops/{id}` returns the crop with `diseases` (name, symptoms, prevention), `seasonal_care`, `sources`,
   and `scanner_diseases` (the classes the scanner knows for that crop; empty for crops the model does not cover). 404 if unknown.
 - `GET /api/tips` returns 9 general good-practice tips (scouting, clean seed, rotation, soil testing, water, field hygiene,
@@ -162,6 +164,12 @@ Bilingual (English + Urdu) reference content for 9 important Pakistani crops, fr
   (`notice`: `ai_not_configured` or `ai_unavailable`). It never invents an answer.
   Model: `CROPDOC_ASSISTANT_MODEL` (default `claude-opus-5-5`), effort `CROPDOC_ASSISTANT_EFFORT` (default `medium`).
   Rate limit: `CROPDOC_ASSISTANT_RATE_LIMIT_PER_MINUTE` (default 20 per IP). Chats are not stored by CropDoc.
+
+## Local-language strings (translator workflow)
+`GET /api/i18n/{lang}` for `ur` (corrections to the machine-written Urdu), `scl` (Shina) or `bft` (Balti) returns
+`{lang, language, strings: {key: text}, reviewed, drafts}`: **only strings a reviewer approved**. The app merges them
+over its bundled text; for Shina and Balti every missing string falls back to Urdu, then English. No Shina or Balti
+text is machine-made. 404 for other languages.
 
 ## My Farm (offline-first records, synced)
 Farm records are written on the phone first (IndexedDB) and synced when online. Each phone makes a secret

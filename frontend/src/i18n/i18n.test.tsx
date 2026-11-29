@@ -28,3 +28,11 @@ test("missing keys fall back to English, variables are interpolated", () => {
   expect(translate("ur", "no.such.key")).toBe("no.such.key");
   expect(translate("en", "home.cases", { count: 4 })).toBe("4 cases");
 });
+
+test("Shina and Balti never show machine-made text: they fall back to Urdu, then English", async () => {
+  const { translate } = await import("./index");
+  const ur = (await import("./ur.json")).default as Record<string, string>;
+  expect(translate("scl", "nav.home")).toBe(ur["nav.home"]);
+  expect(translate("bft", "nav.farm")).toBe(ur["nav.farm"]);
+  expect(translate("scl", "no.such.key")).toBe("no.such.key");
+});
