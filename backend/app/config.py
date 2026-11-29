@@ -112,6 +112,7 @@ class Settings:
     assistant_rate_limit_per_minute: int = int(
         os.environ.get("CROPDOC_ASSISTANT_RATE_LIMIT_PER_MINUTE", "20")
     )
+    farm_rate_limit_per_minute: int = int(os.environ.get("CROPDOC_FARM_RATE_LIMIT_PER_MINUTE", "120"))
     # set by `run.py --phone`: the app is served over HTTPS on the local network for phones
     phone_mode: bool = field(default_factory=lambda: os.environ.get("CROPDOC_PHONE_MODE", "") == "1")
     public_urls: list[str] = field(default_factory=lambda: _env_list("CROPDOC_PUBLIC_URLS", []))

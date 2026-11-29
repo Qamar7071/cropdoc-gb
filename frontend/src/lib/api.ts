@@ -261,6 +261,8 @@ export interface WeatherDay {
   temp_min: number | null;
   precipitation_mm: number | null;
   precipitation_probability: number | null;
+  wind_max_kmh?: number | null;
+  wind_gusts_kmh?: number | null;
 }
 
 export interface Weather {
@@ -272,6 +274,8 @@ export interface Weather {
   advisories?: Bilingual[];
   advisory_note?: Bilingual;
   attribution?: string;
+  /** When the server fetched this forecast (seconds since 1970): shown as "last updated". */
+  fetched_at?: number;
 }
 
 export interface ChatTurn {
@@ -416,7 +420,7 @@ export const api = {
   crops: () => request<{ items: CropSummary[]; meta: { scanner_note?: Bilingual } }>("/api/crops"),
   crop: (id: string) => request<CropDetail>(`/api/crops/${encodeURIComponent(id)}`),
   tips: () => request<{ items: Tip[]; meta: { sources: string[] } }>("/api/tips"),
-  weather: (params: { district?: string; lat?: number; lon?: number }) => request<Weather>(`/api/weather${query(params)}`),
+  weather: (params: { district?: string; lat?: number; lon?: number; days?: number }) => request<Weather>(`/api/weather${query(params)}`),
   assistantStatus: () => request<AssistantStatus>("/api/assistant/status"),
   assistantChat: (messages: ChatTurn[], classId?: string) =>
     request<AssistantReply>("/api/assistant/chat", {

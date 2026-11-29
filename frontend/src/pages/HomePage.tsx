@@ -1,5 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Bot, FlaskConical, History, Languages, Lightbulb, Microscope, Sprout, Upload, Video, Wheat } from "lucide-react";
+import {
+  ArrowRight,
+  Bot,
+  CloudSun,
+  FlaskConical,
+  History,
+  Languages,
+  Lightbulb,
+  Microscope,
+  Sprout,
+  Tractor,
+  TriangleAlert,
+  Upload,
+  UserRound,
+  Video,
+  Wheat,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
@@ -11,7 +27,11 @@ import { HowItWorksCard, RecentStatsCard } from "../components/InfoCards";
 import { Card, ErrorBanner, Skeleton } from "../components/ui";
 import { useI18n } from "../i18n";
 import { api } from "../lib/api";
-import { asNumber, percent } from "../lib/format";
+import { asNumber, formatDate, percent } from "../lib/format";
+import { useDistrict } from "../state/district";
+import { useFarm } from "../state/farm";
+import { LeafMark } from "../components/Logo";
+import { ACTIVITY_ICONS } from "./FarmPage";
 
 export function KeyFacts() {
   const { t } = useI18n();
@@ -69,12 +89,137 @@ function Tile({ to, icon, title, titleUr, body, testId, onClick }: { to?: string
   );
 }
 
+/** Recent activity: the latest saved scans, the latest farm records and the weather alerts. */
+function RecentActivity() {
+  const { t, lang } = useI18n();
+  const { district } = useDistrict();
+  const farm = useFarm();
+  const scans = useQuery({ queryKey: ["scans", "recent"], queryFn: () => api.scans({ page: 1, page_size: 3 }) });
+  const place = district || "Gilgit";
+  const weather = useQuery({ queryKey: ["weather", place], queryFn: () => api.weather({ district: place }), staleTime: 15 * 60_000, retry: false });
+  const alerts = (weather.data?.advisories ?? []).filter((a) => !a.en.startsWith("No rain"));
+  const fieldName = (id: string) => farm.fields.find((f) => f.id === id)?.data.name ?? "";
+  return (
+    <section className="grid gap-4 lg:grid-cols-3" data-testid="recent-activity" aria-label={t("home.recent")}>
+      <Card className="!p-5">
+        <h3 className="mb-2 flex items-center gap-2 font-bold text-gray-900">
+          <History className="h-5 w-5 text-brand-700" aria-hidden="true" />
+          {t("home.recentScans")}
+        </h3>
+        {(scans.data?.items ?? []).length === 0 ? (
+          <p className="text-sm text-gray-600">{t("home.noScans")}</p>
+        ) : (
+          <ul className="space-y-2">
+            {scans.data?.items.map((scan) => (
+              <li key={scan.id}>
+                <Link to={`/history/${scan.id}`} className="flex items-center gap-3 rounded-lg p-1 hover:bg-brand-50">
+                  <img src={scan.thumbnail_url} alt="" className="h-11 w-11 rounded-lg object-cover" loading="lazy" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-gray-900">{scan.disease}</span>
+                    <span className="block text-xs text-gray-600">{scan.crop} · {formatDate(scan.created_at, lang)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+      <Card className="!p-5">
+        <h3 className="mb-2 flex items-center gap-2 font-bold text-gray-900">
+          <Tractor className="h-5 w-5 text-brand-700" aria-hidden="true" />
+          {t("home.farmUpdates")}
+        </h3>
+        {farm.activities.length === 0 ? (
+          <p className="text-sm text-gray-600">
+            {t("home.noFarmUpdates")}{" "}
+            <Link to="/farm" className="font-semibold text-brand-800 underline">
+              {t("nav.farm")}
+            </Link>
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {farm.activities.slice(0, 3).map((a) => {
+              const Icon = ACTIVITY_ICONS[a.data.type];
+              return (
+                <li key={a.id}>
+                  <Link to={`/farm/fields/${a.data.fieldId}`} className="flex items-center gap-3 rounded-lg p-1 hover:bg-brand-50">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-brand-700" aria-hidden="true">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold text-gray-900">{t(`farm.types.${a.data.type}`)} · {fieldName(a.data.fieldId)}</span>
+                      <span className="block text-xs text-gray-600">{formatDate(a.data.date, lang)}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Card>
+      <Card className="!p-5" data-testid="home-alerts">
+        <h3 className="mb-2 flex items-center gap-2 font-bold text-gray-900">
+          <TriangleAlert className="h-5 w-5 text-amber-500" aria-hidden="true" />
+          {t("home.alerts")}
+        </h3>
+        {alerts.length === 0 ? (
+          <p className="text-sm text-gray-600">{weather.data?.available ? t("home.noAlerts") : t("home.alertsNeedWeather")}</p>
+        ) : (
+          <ul className="space-y-1.5 text-sm text-amber-950">
+            {alerts.map((note) => (
+              <li key={note.en} className="rounded-lg bg-amber-50 px-3 py-2">
+                {lang === "ur" ? note.ur : note.en}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </section>
+  );
+}
+
+function Welcome() {
+  const { t, lang, setLang } = useI18n();
+  const farm = useFarm();
+  const name = farm.profile?.data.farmerName;
+  return (
+    <div className="flex flex-wrap items-center gap-4 rounded-3xl bg-white p-4 shadow-[0_10px_30px_-12px_rgba(6,39,22,0.35)] sm:p-5" data-testid="home-welcome">
+      <LeafMark className="h-12 w-12" />
+      <div className="min-w-0 flex-1">
+        <p className="text-xl font-extrabold text-gray-900 sm:text-2xl">{name ? t("home.welcomeName", { name }) : t("home.welcome")}</p>
+        <p className="text-sm text-gray-600">{t("home.welcomeLead")}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex overflow-hidden rounded-xl border border-gray-300" role="group" aria-label={t("home.language")}>
+          {(["en", "ur"] as const).map((code) => (
+            <button
+              key={code}
+              type="button"
+              onClick={() => setLang(code)}
+              aria-pressed={lang === code}
+              className={`min-h-11 px-4 font-semibold ${lang === code ? "bg-brand-700 text-white" : "bg-white text-gray-800"} ${code === "ur" ? "urdu" : ""}`}
+              data-testid={`welcome-lang-${code}`}
+            >
+              {code === "en" ? "English" : "اردو"}
+            </button>
+          ))}
+        </div>
+        <Link to="/farm" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-brand-700 px-4 font-semibold text-brand-800 hover:bg-brand-50" data-testid="welcome-profile">
+          <UserRound className="h-4 w-4" aria-hidden="true" />
+          {name ? t("home.myProfile") : t("home.setProfile")}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export function FarmerDashboard() {
   const { t, lang, setLang } = useI18n();
   const tips = useQuery({ queryKey: ["tips"], queryFn: api.tips, staleTime: Infinity });
   return (
     <section aria-labelledby="dashboard-title" className="space-y-4" data-testid="farmer-dashboard">
       <h2 id="dashboard-title" className="sr-only">{t("home.dashboard")}</h2>
+      <Welcome />
       <div className="rounded-3xl bg-gradient-to-br from-brand-700 to-brand-900 p-5 text-white shadow-lg sm:p-6">
         <p className="text-2xl font-extrabold sm:text-3xl">{t("home.scanTitle")}</p>
         <p lang="ur" dir="rtl" className="urdu text-xl font-semibold">اپنے پودے کو اسکین کریں</p>
@@ -90,11 +235,19 @@ export function FarmerDashboard() {
           </Link>
         </div>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <WeatherCard />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Tile to="/farm" testId="tile-farm" icon={<Tractor className="h-7 w-7" />} title={t("nav.farm")} titleUr="میرا فارم" body={t("home.farmBody")} />
+          <Tile to="/weather" testId="tile-weather" icon={<CloudSun className="h-7 w-7" />} title={t("weather.pageTitle")} titleUr="موسم کی پیش گوئی" body={t("home.weatherBody")} />
+          <Tile to="/assistant" testId="tile-assistant" icon={<Bot className="h-7 w-7" />} title={t("assistant.title")} titleUr="زرعی اے آئی اسسٹنٹ" body={t("home.assistantBody")} />
+          <Tile to="/crops" testId="tile-crops" icon={<Wheat className="h-7 w-7" />} title={t("crops.title")} titleUr="فصلوں کی معلومات" body={t("home.cropsBody")} />
+        </div>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Tile to="/history" testId="tile-history" icon={<History className="h-7 w-7" />} title={t("nav.history")} titleUr="میری اسکین ہسٹری" body={t("home.historyBody")} />
-        <Tile to="/crops" testId="tile-crops" icon={<Wheat className="h-7 w-7" />} title={t("crops.title")} titleUr="فصلوں کی معلومات" body={t("home.cropsBody")} />
-        <Tile to="/assistant" testId="tile-assistant" icon={<Bot className="h-7 w-7" />} title={t("assistant.title")} titleUr="زرعی اے آئی اسسٹنٹ" body={t("home.assistantBody")} />
         <Tile to="/tips" testId="tile-tips" icon={<Lightbulb className="h-7 w-7" />} title={t("tips.title")} titleUr="کاشتکاری کے مشورے" body={t("home.tipsBody")} />
+        <Tile to="/library" testId="tile-library" icon={<Sprout className="h-7 w-7" />} title={t("nav.library")} titleUr="بیماریوں کی لائبریری" body={t("home.libraryBody")} />
         <Tile
           testId="tile-language"
           icon={<Languages className="h-7 w-7" />}
@@ -103,23 +256,22 @@ export function FarmerDashboard() {
           body={lang === "ur" ? "Switch to English" : "اردو میں تبدیل کریں"}
           onClick={() => setLang(lang === "ur" ? "en" : "ur")}
         />
-        <Tile to="/library" testId="tile-library" icon={<Sprout className="h-7 w-7" />} title={t("nav.library")} titleUr="بیماریوں کی لائبریری" body={t("home.libraryBody")} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <WeatherCard />
-        <div className="space-y-3">
-          <p className="flex items-center gap-2 text-lg font-bold text-gray-900">
-            <Lightbulb className="h-5 w-5 text-amber-500" aria-hidden="true" />
-            {t("home.tipOfDay")}
-          </p>
+      <RecentActivity />
+      <div className="space-y-3">
+        <p className="flex items-center gap-2 text-lg font-bold text-gray-900">
+          <Lightbulb className="h-5 w-5 text-amber-500" aria-hidden="true" />
+          {t("home.tipOfDay")}
+        </p>
+        <div className="grid gap-3 md:grid-cols-2">
           {(tips.data?.items ?? []).slice(0, 2).map((tip) => (
             <TipCard key={tip.id} tip={tip} />
           ))}
-          <Link to="/tips" className="inline-flex items-center gap-1 font-semibold text-brand-800 underline">
-            {t("home.allTips")}
-            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-          </Link>
         </div>
+        <Link to="/tips" className="inline-flex items-center gap-1 font-semibold text-brand-800 underline">
+          {t("home.allTips")}
+          <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+        </Link>
       </div>
     </section>
   );

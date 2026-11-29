@@ -9,6 +9,7 @@ import { AboutPage, NotFoundPage } from "./pages/AboutPage";
 import { AssistantPage } from "./pages/AssistantPage";
 import { CropDetailPage, CropsPage } from "./pages/CropsPage";
 import { DiseaseDetailPage } from "./pages/DiseaseDetailPage";
+import { FarmPage, FieldPage } from "./pages/FarmPage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { HomePage } from "./pages/HomePage";
 import { LibraryPage } from "./pages/LibraryPage";
@@ -16,6 +17,7 @@ import { LiveScanPage } from "./pages/LiveScanPage";
 import { ScanDetailPage } from "./pages/ScanDetailPage";
 import { ScannerPage } from "./pages/ScannerPage";
 import { TipsPage } from "./pages/TipsPage";
+import { WeatherPage } from "./pages/WeatherPage";
 
 // The two chart pages load their code (and the chart library) only when opened: a smaller first download on
 // slow mobile data. Everything a farmer needs first (scan, report, assistant, crops, tips) stays in the main file.
@@ -55,6 +57,9 @@ export function App() {
             <Route path="/crops" element={<CropsPage />} />
             <Route path="/crops/:id" element={<CropDetailPage />} />
             <Route path="/tips" element={<TipsPage />} />
+            <Route path="/farm" element={<FarmPage />} />
+            <Route path="/farm/fields/:id" element={<FieldPage />} />
+            <Route path="/weather" element={<WeatherPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/library/:id" element={<DiseaseDetailPage />} />

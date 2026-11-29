@@ -49,3 +49,21 @@ export async function prepareUpload(file: File): Promise<File> {
 export function dataUrl(base64: string, mime: string): string {
   return `data:${mime};base64,${base64}`;
 }
+
+/** Farm photos: at most `maxSide` px as JPEG (about 150-300 KB), so they fit on the phone and sync on weak networks. */
+export async function compressPhoto(file: File, maxSide = 1280): Promise<Blob> {
+  if (typeof createImageBitmap !== "function") return file;
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+    return blob ?? file;
+  } catch {
+    return file;
+  }
+}

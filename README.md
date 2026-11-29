@@ -212,10 +212,17 @@ trusted on *real* field photos, which is why the field study comes first.
 - **Treatment guide:** overview, early and advanced symptoms, causes and spread, immediate actions, prevention,
   generic treatment categories, safety and when to call an expert. Cultural practices only: no product names, doses
   or spray schedules ("consult your local agriculture extension officer").
-- **Agriculture assistant:** questions in Urdu, Roman Urdu or English; grounded in the knowledge base with sources.
+- **Agriculture assistant:** questions in Urdu, Roman Urdu or English, by typing, by voice or with a leaf photo (checked
+  by the scanner first); answers grounded in the knowledge base with sources, read aloud on request, chats kept on the
+  phone; every answer says whether it is verified knowledge or AI-written.
 - **Crop information:** wheat, rice, cotton, sugarcane, tomato, potato, maize, mango and citrus: common diseases,
   prevention and seasonal care in English and Urdu, from cited sources. **Farming tips** from FAO guidance.
-- **Farmer dashboard:** big buttons for scanning, history, crops, assistant, tips and language, plus local weather.
+- **My Farm:** fields (crop, area in kanal/marla/acre/hectare, planting date) and records (planting, irrigation,
+  fertilizer, disease with a link to the scan, photos, harvest), a crop-wise summary, all saved on the phone and synced
+  when online (recovery code to use the same farm on another phone).
+- **Farmer dashboard:** welcome, big scan buttons, weather, feature cards and recent activity (scans, farm records,
+  weather alerts). Phone bottom bar: Home, My Farm, Scan, Assistant, More.
+- **Weather page:** 7-day forecast for a district or village, rain, frost, heat and wind alerts, source and update time.
 - **Live Scan:** point the camera at a leaf and the answer appears on screen within about a second, with a scan box
   that turns green when 2 of the last 3 frames agree, a live heatmap, flashlight and camera switch. Works on laptops
   (webcam) and phones (back camera); one tap saves a full report.

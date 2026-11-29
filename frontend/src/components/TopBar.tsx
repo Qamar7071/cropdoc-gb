@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Bot, ChevronDown, FlaskConical, Home, Info, Languages, Mountain, ScanLine, Video, Wheat } from "lucide-react";
+import { BarChart3, BookOpen, Bot, ChevronDown, CloudSun, FlaskConical, History, Home, Info, Languages, Mountain, ScanLine, Tractor, Video, Wheat } from "lucide-react";
 import { NavLink } from "react-router";
 
 import { useI18n } from "../i18n";
@@ -9,10 +9,13 @@ export const NAV_ITEMS = [
   { to: "/", key: "nav.home", icon: Home, end: true },
   { to: "/live", key: "nav.live", icon: Video },
   { to: "/scanner", key: "nav.scanner", icon: ScanLine },
+  { to: "/farm", key: "nav.farm", icon: Tractor },
   { to: "/assistant", key: "nav.assistant", icon: Bot },
+  { to: "/weather", key: "nav.weather", icon: CloudSun },
   { to: "/crops", key: "nav.crops", icon: Wheat },
-  { to: "/dashboard", key: "nav.dashboard", icon: BarChart3 },
+  { to: "/history", key: "nav.history", icon: History },
   { to: "/library", key: "nav.library", icon: BookOpen },
+  { to: "/dashboard", key: "nav.dashboard", icon: BarChart3 },
   { to: "/field-intelligence", key: "nav.field", icon: FlaskConical },
   { to: "/about", key: "nav.about", icon: Info },
 ] as const;

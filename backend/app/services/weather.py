@@ -94,6 +94,13 @@ def advisories(daily: list[dict]) -> list[dict[str, str]]:
                 "ur": "راتیں نقطۂ انجماد کے قریب ہوں گی: پنیری اور چھوٹے پودوں کو پالے سے بچائیں۔",
             }
         )
+    if any((d.get("wind_gusts_kmh") or 0) >= 50 for d in daily):
+        notes.append(
+            {
+                "en": "Strong wind gusts are forecast: stake young plants and fruit trees, and do not spray in wind.",
+                "ur": "تیز ہوا کے جھکڑ متوقع ہیں: چھوٹے پودوں اور پھل دار درختوں کو سہارا دیں، اور ہوا میں اسپرے نہ کریں۔",
+            }
+        )
     if any((d.get("temp_max") is not None and d["temp_max"] >= 40) for d in daily):
         notes.append(
             {
@@ -138,8 +145,21 @@ class WeatherService:
         return place
 
     def forecast(
-        self, *, district: str | None = None, lat: float | None = None, lon: float | None = None
+        self,
+        *,
+        district: str | None = None,
+        lat: float | None = None,
+        lon: float | None = None,
+        days: int = 3,
     ) -> dict:
+        """Current weather and up to 7 days (one request fetches 7; ``days`` only shortens the answer)."""
+        result = self._forecast(district=district, lat=lat, lon=lon)
+        if not result.get("available"):
+            return result
+        shown = result["daily"][: max(1, min(7, days))]
+        return {**result, "daily": shown, "advisories": advisories(shown)}
+
+    def _forecast(self, *, district: str | None, lat: float | None, lon: float | None) -> dict:
         if not self.enabled:
             return {"available": False, "reason": "disabled"}
         try:
@@ -167,21 +187,29 @@ class WeatherService:
                     "latitude": lat,
                     "longitude": lon,
                     "current": "temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m",
-                    "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max",
+                    "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,"
+                    "precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max",
                     "timezone": "auto",
-                    "forecast_days": 3,
+                    "forecast_days": 7,
                 },
             )
             current = data.get("current", {})
             d = data.get("daily", {})
+
+            def pick(name: str, i: int):
+                values = d.get(name) or []
+                return values[i] if i < len(values) else None  # a missing variable is "unknown", not an error
+
             daily = [
                 {
                     "date": date,
-                    "summary": describe((d.get("weather_code") or [None])[i]),
-                    "temp_max": (d.get("temperature_2m_max") or [None])[i],
-                    "temp_min": (d.get("temperature_2m_min") or [None])[i],
-                    "precipitation_mm": (d.get("precipitation_sum") or [None])[i],
-                    "precipitation_probability": (d.get("precipitation_probability_max") or [None])[i],
+                    "summary": describe(pick("weather_code", i)),
+                    "temp_max": pick("temperature_2m_max", i),
+                    "temp_min": pick("temperature_2m_min", i),
+                    "precipitation_mm": pick("precipitation_sum", i),
+                    "precipitation_probability": pick("precipitation_probability_max", i),
+                    "wind_max_kmh": pick("wind_speed_10m_max", i),
+                    "wind_gusts_kmh": pick("wind_gusts_10m_max", i),
                 }
                 for i, date in enumerate(d.get("time", []))
             ]
@@ -204,7 +232,7 @@ class WeatherService:
                     "ur": "پیش گوئی سے عمومی رہنمائی، بیماری کی پیش گوئی نہیں۔",
                 },
                 "attribution": ATTRIBUTION,
-                "fetched_at": int(time.time()),
+                "fetched_at": int(time.time()),  # "last updated" shown to the farmer
             }
             with self._lock:
                 self._cache[key] = (time.time(), result)

@@ -295,6 +295,30 @@ def test_weather_forecast_rounds_location_caches_and_advises():
     assert len(calls) == 2  # geocode + forecast once; second call served from cache
 
 
+def test_weather_week_view_has_wind_alerts_and_update_time():
+    week = {
+        **FORECAST,
+        "daily": {
+            "time": [f"2026-11-{26 + i:02d}" for i in range(7)],
+            "weather_code": [0] * 7,
+            "temperature_2m_max": [20] * 7,
+            "temperature_2m_min": [8] * 7,
+            "precipitation_sum": [0] * 7,
+            "precipitation_probability_max": [0] * 7,
+            "wind_speed_10m_max": [12, 12, 12, 12, 30, 12, 12],
+            "wind_gusts_10m_max": [20, 20, 20, 20, 65, 20, 20],
+        },
+    }
+    service = WeatherService(fetch=lambda url, params, timeout=6.0: week)
+    full = service.forecast(lat=35.92, lon=74.31, days=7)
+    assert len(full["daily"]) == 7 and full["daily"][4]["wind_gusts_kmh"] == 65 and full["fetched_at"] > 0
+    assert any("wind" in a["en"] for a in full["advisories"])
+    short = service.forecast(
+        lat=35.92, lon=74.31, days=3
+    )  # the dashboard card: 3 days, wind day not included
+    assert len(short["daily"]) == 3 and not any("wind" in a["en"] for a in short["advisories"])
+
+
 def test_weather_offline_or_disabled_is_reported_not_guessed():
     def offline(url, params, timeout=6.0):
         raise OSError("no network")

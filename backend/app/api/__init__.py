@@ -7,6 +7,7 @@ from app.api import (
     contribute,
     crops,
     diseases,
+    farm,
     field_intel,
     health,
     predict,
@@ -16,5 +17,17 @@ from app.api import (
 )
 
 router = APIRouter()
-for module in (health, predict, scans, stats, diseases, crops, assistant, weather, field_intel, contribute):
+for module in (
+    health,
+    predict,
+    scans,
+    stats,
+    diseases,
+    crops,
+    assistant,
+    weather,
+    farm,
+    field_intel,
+    contribute,
+):
     router.include_router(module.router)

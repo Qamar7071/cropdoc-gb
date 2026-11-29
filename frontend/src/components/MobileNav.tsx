@@ -1,13 +1,14 @@
-/* Bottom navigation for phones and tablets (< 1024 px), with a centre live-scan button. */
-import { BarChart3, BookOpen, Bot, FlaskConical, History, Home, Info, Lightbulb, Menu, ScanLine, Video, Wheat, X } from "lucide-react";
+/* Bottom navigation for phones and tablets (< 1024 px): Home, My Farm, a big Scan button, Assistant, More. */
+import { Bot, Home, Menu, ScanLine, Tractor, X } from "lucide-react";
 import { useState } from "react";
 import { NavLink } from "react-router";
 
 import { useI18n } from "../i18n";
+import { MORE_ITEMS } from "./navItems";
 import { DistrictSelect, LanguageToggle } from "./TopBar";
 
 const itemClass = ({ isActive }: { isActive: boolean }) =>
-  `flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${isActive ? "text-brand-700" : "text-gray-600"}`;
+  `flex min-h-14 flex-1 flex-col items-center justify-end gap-0.5 py-2 text-[11px] font-semibold ${isActive ? "text-brand-700" : "text-gray-600"}`;
 
 export function MobileNav() {
   const { t } = useI18n();
@@ -23,24 +24,27 @@ export function MobileNav() {
             <Home className="h-5 w-5" aria-hidden="true" />
             {t("nav.home")}
           </NavLink>
-          <NavLink to="/history" className={itemClass}>
-            <History className="h-5 w-5" aria-hidden="true" />
-            {t("nav.history")}
+          <NavLink to="/farm" className={itemClass} data-testid="mobile-farm">
+            <Tractor className="h-5 w-5" aria-hidden="true" />
+            {t("nav.farm")}
           </NavLink>
-          <NavLink to="/live" className="flex flex-1 flex-col items-center" aria-label={t("nav.live")} data-testid="mobile-live">
+          <NavLink to="/live" className="flex flex-1 flex-col items-center pb-1" data-testid="mobile-live">
             {({ isActive }) => (
-              <span
-                className={`-mt-6 flex h-14 w-14 items-center justify-center rounded-full border-4 border-white shadow-lg ${isActive ? "bg-brand-800" : "bg-brand-700"}`}
-              >
-                <Video className="h-6 w-6 text-white" aria-hidden="true" />
-              </span>
+              <>
+                <span
+                  className={`-mt-7 flex h-16 w-16 items-center justify-center rounded-full border-4 border-white shadow-lg ring-2 ring-brand-300 ${isActive ? "bg-brand-800" : "bg-brand-700"}`}
+                >
+                  <ScanLine className="h-7 w-7 text-white" aria-hidden="true" />
+                </span>
+                <span className={`text-[11px] font-bold ${isActive ? "text-brand-800" : "text-brand-700"}`}>{t("nav.scan")}</span>
+              </>
             )}
           </NavLink>
           <NavLink to="/assistant" className={itemClass} data-testid="mobile-assistant">
             <Bot className="h-5 w-5" aria-hidden="true" />
             {t("nav.assistantShort")}
           </NavLink>
-          <button type="button" className={itemClass({ isActive: open })} onClick={() => setOpen(true)} aria-expanded={open}>
+          <button type="button" className={itemClass({ isActive: open })} onClick={() => setOpen(true)} aria-expanded={open} data-testid="mobile-more">
             <Menu className="h-5 w-5" aria-hidden="true" />
             {t("nav.more")}
           </button>
@@ -56,19 +60,11 @@ export function MobileNav() {
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            <ul className="grid gap-1" onClick={() => setOpen(false)}>
-              {[
-                { to: "/scanner", key: "nav.scanner", icon: ScanLine },
-                { to: "/crops", key: "nav.crops", icon: Wheat },
-                { to: "/tips", key: "nav.tips", icon: Lightbulb },
-                { to: "/dashboard", key: "nav.dashboard", icon: BarChart3 },
-                { to: "/library", key: "nav.library", icon: BookOpen },
-                { to: "/field-intelligence", key: "nav.field", icon: FlaskConical },
-                { to: "/about", key: "nav.about", icon: Info },
-              ].map(({ to, key, icon: Icon }) => (
+            <ul className="grid grid-cols-2 gap-1" onClick={() => setOpen(false)}>
+              {MORE_ITEMS.map(({ to, key, icon: Icon }) => (
                 <li key={to}>
-                  <NavLink to={to} className="flex items-center gap-3 rounded-xl px-3 py-3 font-semibold text-gray-800 hover:bg-brand-50">
-                    <Icon className="h-5 w-5 text-brand-700" aria-hidden="true" />
+                  <NavLink to={to} className="flex min-h-12 items-center gap-3 rounded-xl px-3 py-2.5 font-semibold text-gray-800 hover:bg-brand-50">
+                    <Icon className="h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
                     {t(key)}
                   </NavLink>
                 </li>

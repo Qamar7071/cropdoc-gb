@@ -60,6 +60,33 @@ class Feedback(Base):
     scan: Mapped[Scan] = relationship(back_populates="feedback")
 
 
+class FarmRecord(Base):
+    """One My Farm record (profile, field or activity), stored for one farm key (only its SHA-256 is kept).
+
+    Records are written on the phone first (offline) and synced later: the newest ``updated_at`` wins."""
+
+    __tablename__ = "farm_records"
+
+    owner: Mapped[str] = mapped_column(String(64), primary_key=True)  # sha256 of the secret farm key
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)  # made on the phone (UUID)
+    kind: Mapped[str] = mapped_column(String(16))
+    data: Mapped[dict] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))  # phone clock: last edit
+    deleted: Mapped[bool] = mapped_column(Boolean, default=False)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class FarmPhoto(Base):
+    """A crop photo attached to a farm activity (EXIF-free, at most 1280 px)."""
+
+    __tablename__ = "farm_photos"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    owner: Mapped[str] = mapped_column(String(64), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    image_jpeg: Mapped[bytes] = mapped_column(LargeBinary)
+
+
 def init_db(db_url: str) -> sessionmaker:
     """Create the engine and tables; return a session factory."""
     engine = create_engine(db_url, connect_args={"check_same_thread": False}, future=True)

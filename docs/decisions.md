@@ -298,3 +298,29 @@ screen (`html-to-image` 1.11.13 + `jspdf` 4.2.1, loaded only when tapped: about 
 the browser's own text engine; pages break at blank rows. `jspdf` 3.0.4 was rejected: `npm audit` lists critical
 advisories fixed in 4.2.1. Phones that can share files share the PDF itself. **Verified:** e2e downloads the PDF and
 checks the file header; a generated PDF was inspected page by page (English and Urdu, attention map, disclaimer).
+
+## 2026-11-29 · D32 My Farm: offline-first on the phone, synced with a secret farm key (no farmer passwords)
+**Why this design:** farmers in remote valleys are often offline, may share phones and should not need a password.
+Records (profile, fields, activities: planting, irrigation, fertilizer, disease, photo, harvest, note) are saved in
+the phone's IndexedDB at once and marked "not yet sent". When online, they are sent to `/api/farm/sync`; the newest
+edit wins (deletes are edits). Each phone creates a random farm key; the server keeps only its SHA-256, so the key
+itself is never stored. The key doubles as a **recovery code** to see the same farm on another phone. Photos are
+made smaller on the phone (≤ 1280 px), uploaded at the next sync, and kept on the phone for offline viewing.
+**Honest limits:** on hosts with temporary storage (Vercel) sync is refused (409) and the page says the records stay
+on the phone; anyone holding the recovery code can read the farm (the page says to keep it private). Amounts (water,
+fertilizer) are the farmer's own notes; the app never suggests quantities. **Verified (e2e):** add profile, field,
+records with a photo; offline add → "Offline: saved on this phone" → synced when back online; a second browser with
+the recovery code receives the same records and the photo from the server.
+
+## 2026-11-29 · D33 Navigation, dashboard, weather page and assistant upgrades
+**Phone bottom bar:** Home, My Farm, a large centre **Scan** button (opens the camera; the live page also takes and
+chooses photos), Assistant, More (weather, crops, tips, my scans, photo scanner, library, dashboard, research, about,
+district and language). **Home:** welcome (name from My Farm, English/Urdu buttons, profile link), scan buttons,
+weather card, feature cards, recent activity (latest scans, latest farm records, weather alerts), tips. **Weather
+page:** 7 days (one Open-Meteo request, cached 30 min), district or village search, alerts incl. strong wind gusts,
+source and "last updated" time. **Assistant:** voice input (browser speech recognition, Urdu or English; the page says
+the browser's speech service is used), read-aloud (only when the phone has a voice for that language), photo questions
+(the photo goes through the real scanner first, then its disease is pinned as context), chats saved on the phone
+(list, reopen, delete all), and every answer is labelled "Verified CropDoc knowledge" or "AI-written … check with an
+expert". **Found and fixed by the new phone-width test:** the assistant page was 28 px wider than a 390 px phone (the
+input row could not shrink), which also pushed the fixed bottom bar off screen.

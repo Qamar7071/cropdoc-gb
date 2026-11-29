@@ -163,13 +163,27 @@ Bilingual (English + Urdu) reference content for 9 important Pakistani crops, fr
   Model: `CROPDOC_ASSISTANT_MODEL` (default `claude-opus-5-5`), effort `CROPDOC_ASSISTANT_EFFORT` (default `medium`).
   Rate limit: `CROPDOC_ASSISTANT_RATE_LIMIT_PER_MINUTE` (default 20 per IP). Chats are not stored by CropDoc.
 
+## My Farm (offline-first records, synced)
+Farm records are written on the phone first (IndexedDB) and synced when online. Each phone makes a secret
+**farm key** (≥ 32 random characters); the server stores only its SHA-256 and keeps the records under it. Send the
+key in the `X-Farm-Key` header. Two phones with the same key (the "recovery code") share one farm.
+- `POST /api/farm/sync` (JSON): `{ "since": "<server_time of the last sync or null>", "records": [ { "id": "field-…",
+  "kind": "profile|field|activity", "data": { … }, "updated_at": "<ISO time of the last edit>", "deleted": false } ] }`
+  → `{ "stored": n, "records": [ …changed on the server since "since"… ], "server_time": "…" }`. The newest
+  `updated_at` wins; at most 500 records per call, 16 KB each.
+- `POST /api/farm/photos` (multipart `image`) → `{ "id": "…" }`: an EXIF-free copy, at most 1280 px.
+  `GET /api/farm/photos/{id}` returns it (only with the same key).
+- 401 without a valid key; 409 on servers with temporary storage (Vercel): records then stay on the phone.
+  Rate limit: `CROPDOC_FARM_RATE_LIMIT_PER_MINUTE` (default 120).
+
 ## Weather
-`GET /api/weather?district=Gilgit` or `?lat=35.9&lon=74.3` returns
-`{available, place, current{temperature, humidity, wind_kmh, summary{en,ur}}, daily[3]{date, temp_min, temp_max,
-precipitation_probability, precipitation_mm, summary}, advisories[{en,ur}], advisory_note, attribution}`.
+`GET /api/weather?district=Gilgit` or `?lat=35.9&lon=74.3` (optional `days=1..7`, default 3) returns
+`{available, place, current{temperature, humidity, wind_kmh, summary{en,ur}}, daily[days]{date, temp_min, temp_max,
+precipitation_probability, precipitation_mm, wind_max_kmh, wind_gusts_kmh, summary}, advisories[{en,ur}], advisory_note,
+attribution, fetched_at}` (`fetched_at` = when the server fetched it: shown as "last updated").
 Data: [Open-Meteo](https://open-meteo.com) (free, no key, CC BY 4.0), fetched by this server and cached for
 30 minutes. Coordinates are rounded to 0.1° (about 10 km) before they leave the server. Advisories are simple
-rules on the forecast (rain likely, frost risk, heat), not disease predictions. Offline or blocked:
+rules on the forecast (rain likely, frost risk, strong wind gusts ≥ 50 km/h, heat), not disease predictions. Offline or blocked:
 `{available: false, reason: "unreachable"}`; switched off with `CROPDOC_WEATHER=off`: `reason: "disabled"`.
 
 ## Research

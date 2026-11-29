@@ -72,6 +72,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         paths=("/api/assistant/chat",),
         trust_proxy_headers=settings.trust_proxy_headers,
     )
+    app.add_middleware(
+        RateLimitMiddleware,
+        per_minute=settings.farm_rate_limit_per_minute,
+        paths=("/api/farm/sync", "/api/farm/photos"),
+        trust_proxy_headers=settings.trust_proxy_headers,
+    )
     app.include_router(api_router, prefix="/api")
     _mount_frontend(app, settings.frontend_dist)
     return app
