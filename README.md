@@ -202,9 +202,11 @@ unsure, can help a farmer decide when to call the extension officer. It is only 
 trusted on *real* field photos, which is why the field study comes first.
 
 ## What the app does
-- **Plant Analysis Report (English + Urdu side by side):** plant, disease, status, confidence and severity (risk) in a
-  table, then symptoms, possible causes and recommended actions in both languages, with buttons for the full details,
-  the treatment guide, the assistant, saving and scanning another plant.
+- **Plant Analysis Report (English + Urdu side by side):** plant, disease, scientific name of the cause, status,
+  confidence, general disease risk and scan time in a table, then symptoms, causes, weather conditions that favour the
+  disease, recommended actions, prevention, safe treatment options and when to call an expert. The heatmap is labelled
+  as the model's attention, not proof of where the disease is. Buttons: full details, treatment guide, assistant,
+  save, **Download PDF** (made in the browser, English and Urdu), share (phones share the PDF itself) and scan another.
 - **Photo check:** too dark, too bright or blurry photos get "please take another photo" with advice, and no disease is
   shown or saved. The limits were measured on real validation photos (`results/quality/quality_summary.json`).
 - **Treatment guide:** overview, early and advanced symptoms, causes and spread, immediate actions, prevention,

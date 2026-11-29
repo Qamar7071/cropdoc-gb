@@ -286,3 +286,15 @@ v2 silently. The v1 research results (lab → field gap, OOD, shortcut) stay as 
    the camera offers it; "Choose a photo" (gallery) next to "Take a photo".
 5. **Uploads:** WebP and MPO (the JPEG variant some phone cameras save) are accepted (found by `make verify-model`:
    a real PlantDoc photo was MPO); upload progress bar (XMLHttpRequest: fetch cannot report upload progress).
+
+## 2026-11-29 · D31 Report: scientific name, honest "risk", conditions, safe treatment, PDF made in the browser
+**Added to every disease report:** the cause's scientific name (`pathogen` in `diseases.json`, from the cited
+sources), the weather/conditions that favour the disease (`spread`), prevention, generic treatment categories with a
+safety line, and when to call an expert (folded under one heading so the screen is not crowded), plus the scan time
+(`scanned_at`, server clock). **Severity:** the model does not measure how badly a plant is affected, so the row is
+now "Disease risk (general)" with the note that it comes from the sources, not from the photo. The heatmap is labelled
+"Where the model looked … not proof of where the disease is". **PDF:** generated in the browser from the report on the
+screen (`html-to-image` 1.11.13 + `jspdf` 4.2.1, loaded only when tapped: about 130 KB compressed), so Urdu is drawn by
+the browser's own text engine; pages break at blank rows. `jspdf` 3.0.4 was rejected: `npm audit` lists critical
+advisories fixed in 4.2.1. Phones that can share files share the PDF itself. **Verified:** e2e downloads the PDF and
+checks the file header; a generated PDF was inspected page by page (English and Urdu, attention map, disclaimer).

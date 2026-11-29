@@ -7,22 +7,26 @@ import {
   Camera,
   CheckCircle2,
   ClipboardList,
+  CloudRain,
   Download,
   FileSearch,
   Leaf,
   Lightbulb,
+  PhoneCall,
   RotateCcw,
   Save,
   Share2,
+  ShieldCheck,
   Stethoscope,
   Zap,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router";
 
 import { useI18n } from "../../i18n";
 import type { PredictResponse } from "../../lib/api";
 import { percent, probability } from "../../lib/format";
+import { reportFileName, reportPdf, saveFile } from "../../lib/pdf";
 import { useDistrict } from "../../state/district";
 import { BiHeading, BiList, BiText, RetakeAdvice, ReviewNote, RiskBadge, StatusPill, viewOf } from "../report/Bilingual";
 import { Button, Card, Disclaimer, ErrorBanner, Skeleton } from "../ui";
@@ -59,14 +63,52 @@ export function ResultCard({ result, previewUrl, loading, error, onSave, saving,
   const { t, crop, lang } = useI18n();
   const { district } = useDistrict();
   const [copied, setCopied] = useState(false);
+  const [pdfState, setPdfState] = useState<"idle" | "busy" | "failed">("idle");
+  const reportRef = useRef<HTMLDivElement>(null);
   const report = result?.disease_info.report ?? null;
   const view = result ? viewOf(result.status, result.healthy) : null;
   const showsDisease = view === "healthy" || view === "disease" || view === "unsure";
+
+  const scannedAt = result?.scanned_at ? new Date(result.scanned_at) : null;
+
+  async function makePdf(): Promise<File | null> {
+    if (!result || !reportRef.current) return null;
+    setPdfState("busy");
+    try {
+      const when = scannedAt ?? new Date();
+      const blob = await reportPdf(reportRef.current, `CropDoc GB: ${result.disease} (${result.crop})`);
+      setPdfState("idle");
+      return new File([blob], reportFileName(result.crop, result.disease, when), { type: "application/pdf" });
+    } catch {
+      setPdfState("failed");
+      return null;
+    }
+  }
+
+  async function downloadPdf() {
+    const file = await makePdf();
+    if (file) saveFile(file, file.name);
+  }
 
   async function share() {
     if (!result) return;
     const name = report ? `${report.name.en} / ${report.name.ur}` : result.disease;
     const text = `CropDoc GB: ${name} (${result.crop}), ${t("result.confidence")} ${percent(result.confidence)}. ${result.disclaimer}`;
+    // phones that can share files (WhatsApp, Bluetooth…) get the PDF report itself
+    if (typeof navigator.canShare === "function" && navigator.share) {
+      const probe = new File([""], "report.pdf", { type: "application/pdf" });
+      if (navigator.canShare({ files: [probe] })) {
+        const file = await makePdf();
+        if (file) {
+          try {
+            await navigator.share({ files: [file], title: "CropDoc GB", text });
+            return;
+          } catch {
+            /* cancelled: fall back to text */
+          }
+        }
+      }
+    }
     if (navigator.share) {
       try {
         await navigator.share({ title: "CropDoc GB", text });
@@ -81,6 +123,7 @@ export function ResultCard({ result, previewUrl, loading, error, onSave, saving,
 
   return (
     <Card className="print-card" aria-live="polite" data-testid="result-card">
+      <div ref={reportRef} className="bg-white">
       <div className="print-only mb-4">
         <h1 className="text-2xl font-bold">{t("result.reportTitle")}</h1>
         <p className="text-sm">
@@ -175,6 +218,11 @@ export function ResultCard({ result, previewUrl, loading, error, onSave, saving,
                   <span className="block text-lg font-bold" data-testid="disease-name">{result.disease}</span>
                   {report?.name.ur && <span lang="ur" dir="rtl" className="urdu block text-right text-lg font-semibold text-gray-800 sm:text-left">{report.name.ur}</span>}
                 </Row>
+                {report?.pathogen && !report.healthy && (
+                  <Row label="Cause (scientific name)" labelUr="سبب (سائنسی نام)">
+                    <span className="latin italic" data-testid="pathogen">{report.pathogen}</span>
+                  </Row>
+                )}
                 <Row label="Status" labelUr="صورتحال">
                   <StatusPill view={view} />
                 </Row>
@@ -183,9 +231,14 @@ export function ResultCard({ result, previewUrl, loading, error, onSave, saving,
                   <span className="ms-2 text-xs text-gray-500">{t("report.confidenceNote")}</span>
                 </Row>
                 {report?.risk_level && (
-                  <Row label="Severity (risk)" labelUr="بیماری کی شدت (خطرہ)">
+                  <Row label="Disease risk (general)" labelUr="بیماری کا عمومی خطرہ">
                     <RiskBadge level={report.risk_level} reason={report.risk_reason} compact />
                     <p className="mt-1 text-xs text-gray-500">{t("report.riskNote")}</p>
+                  </Row>
+                )}
+                {scannedAt && (
+                  <Row label="Scanned" labelUr="اسکین کا وقت">
+                    <span data-testid="scanned-at">{scannedAt.toLocaleString(lang === "ur" ? "ur-PK" : "en-GB", { dateStyle: "medium", timeStyle: "short" })}</span>
                   </Row>
                 )}
               </dl>
@@ -206,12 +259,54 @@ export function ResultCard({ result, previewUrl, loading, error, onSave, saving,
                   <BiList list={report.causes} />
                 </section>
               )}
+              {!report.healthy && (report.spread.en || report.spread.ur) && (
+                <section className="space-y-2" data-testid="report-conditions">
+                  <BiHeading en="Weather and conditions that favour it" ur="کن حالات میں پھیلتی ہے" icon={<CloudRain className="h-5 w-5 text-brand-700" aria-hidden="true" />} />
+                  <BiText text={report.spread} />
+                </section>
+              )}
               <section className="space-y-2 rounded-xl border border-gray-100 bg-white p-4 shadow-sm" data-testid="report-actions">
                 <BiHeading en="Recommended actions" ur="تجویز کردہ اقدامات" icon={<Lightbulb className="h-5 w-5 text-amber-500" aria-hidden="true" />} />
                 <BiList list={report.immediate_actions} bullet="✓" />
                 {!report.healthy && <BiText className="rounded-lg bg-brand-50 p-3 text-sm font-semibold" text={report.extension_fallback} />}
                 <ReviewNote urdu={report.urdu_needs_review} />
               </section>
+              {!report.healthy && (
+                <details className="group rounded-xl border border-gray-200 bg-white p-4" data-testid="report-more">
+                  <summary className="flex cursor-pointer items-center gap-2 font-bold text-gray-900">
+                    <ShieldCheck className="h-5 w-5 text-brand-700" aria-hidden="true" />
+                    <span>Prevention, safe treatment, expert help</span>
+                    <span lang="ur" dir="rtl" className="urdu font-semibold text-gray-700">بچاؤ، محفوظ علاج، ماہر کی مدد</span>
+                  </summary>
+                  <div className="mt-4 space-y-5">
+                    {report.prevention.en.length > 0 && (
+                      <section className="space-y-2" data-testid="report-prevention">
+                        <BiHeading en="Prevention" ur="بچاؤ" icon={<ShieldCheck className="h-5 w-5 text-brand-700" aria-hidden="true" />} />
+                        <BiList list={report.prevention} bullet="✓" />
+                      </section>
+                    )}
+                    {report.treatment_categories.en.length > 0 && (
+                      <section className="space-y-2" data-testid="report-treatment">
+                        <BiHeading en="Safe treatment options" ur="محفوظ علاج کے طریقے" icon={<Stethoscope className="h-5 w-5 text-brand-700" aria-hidden="true" />} />
+                        <BiList list={report.treatment_categories} />
+                        <BiText
+                          className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950"
+                          text={{
+                            en: "If any product is used: read the label, wear gloves and a mask, keep children and animals away, and never reuse empty containers.",
+                            ur: "اگر کوئی دوا استعمال ہو: لیبل پڑھیں، دستانے اور ماسک پہنیں، بچوں اور جانوروں کو دور رکھیں، اور خالی ڈبے دوبارہ استعمال نہ کریں۔",
+                          }}
+                        />
+                      </section>
+                    )}
+                    {report.call_expert_when.en.length > 0 && (
+                      <section className="space-y-2" data-testid="report-expert">
+                        <BiHeading en="When to call an expert" ur="ماہر کو کب بلائیں" icon={<PhoneCall className="h-5 w-5 text-brand-700" aria-hidden="true" />} />
+                        <BiList list={report.call_expert_when} />
+                      </section>
+                    )}
+                  </div>
+                </details>
+              )}
             </>
           )}
 
@@ -242,6 +337,9 @@ export function ResultCard({ result, previewUrl, loading, error, onSave, saving,
 
           <Disclaimer />
           {result.thresholds.provisional && <p className="text-xs text-gray-500">{t("result.provisional")}</p>}
+          <p className="print-only text-xs text-gray-500">
+            CropDoc GB · {result.model_version} · {scannedAt ? scannedAt.toLocaleString(lang === "ur" ? "ur-PK" : "en-GB") : ""}
+          </p>
 
           <div className="no-print space-y-3">
             {showsDisease && (
@@ -294,17 +392,23 @@ export function ResultCard({ result, previewUrl, loading, error, onSave, saving,
                     <Share2 className="h-4 w-4" aria-hidden="true" />
                     {t("result.share")}
                   </Button>
-                  <Button variant="ghost" onClick={() => window.print()}>
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    {t("result.download")}
+                  <Button variant="ghost" onClick={downloadPdf} disabled={pdfState === "busy"} data-testid="download-pdf">
+                    <Download className={`h-4 w-4 ${pdfState === "busy" ? "animate-bounce" : ""}`} aria-hidden="true" />
+                    {pdfState === "busy" ? t("report.preparingPdf") : t("report.downloadPdf")}
                   </Button>
                 </>
               )}
               {copied && <span className="text-sm text-gray-600" role="status">{t("result.copied")}</span>}
+              {pdfState === "failed" && (
+                <span className="text-sm text-red-700" role="alert">
+                  {t("report.pdfFailed")}
+                </span>
+              )}
             </div>
           </div>
         </div>
       )}
+      </div>
     </Card>
   );
 }

@@ -61,6 +61,14 @@ def test_predict_schema_and_saved_to_history(make_client, tiny_model_dir):
     assert listing["total"] == 1 and listing["items"][0]["district"] == "Gilgit"
 
 
+def test_predict_reports_when_the_photo_was_analysed(make_client, tiny_model_dir):
+    from datetime import UTC, datetime, timedelta
+
+    body = upload(make_client(tiny_model_dir), image_bytes(), save="false").json()
+    scanned = datetime.fromisoformat(body["scanned_at"])
+    assert scanned.tzinfo is not None and abs(datetime.now(UTC) - scanned) < timedelta(minutes=1)
+
+
 def test_predict_save_false_does_not_store(make_client, tiny_model_dir):
     client = make_client(tiny_model_dir)
     body = upload(client, image_bytes(), save="false").json()

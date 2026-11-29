@@ -33,7 +33,7 @@ export function GradcamViewer({ overlay, heatmap, modelView }: { overlay: string
         data-testid="gradcam-thumb"
       >
         <img src={dataUrl(overlay, "image/png")} alt={t("result.gradcam")} className="aspect-[4/3] w-full object-cover" />
-        <span className="absolute end-2 top-2 rounded-lg bg-black/50 p-1.5 text-white opacity-80 group-hover:opacity-100">
+        <span className="no-print absolute end-2 top-2 rounded-lg bg-black/50 p-1.5 text-white opacity-80 group-hover:opacity-100">
           <Maximize2 className="h-4 w-4" aria-hidden="true" />
         </span>
       </button>

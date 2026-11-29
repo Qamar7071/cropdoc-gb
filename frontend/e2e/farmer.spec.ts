@@ -2,7 +2,7 @@
    assistant (knowledge-base mode: no AI key in tests), crops, tips and the "take another photo" gate. */
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -60,6 +60,21 @@ test("bilingual plant analysis report, treatment guide and assistant hand-off", 
       await expect(page.getByTestId(id)).toBeVisible();
     }
     await expect(page.getByTestId("report-actions").locator('[lang="ur"]').first()).toBeVisible();
+    await expect(page.getByTestId("pathogen")).toContainText("Alternaria");
+    await expect(page.getByTestId("scanned-at")).not.toBeEmpty();
+    await expect(page.getByTestId("report-conditions")).toBeVisible();
+    await page.getByTestId("report-more").locator("summary").click();
+    for (const id of ["report-prevention", "report-treatment", "report-expert"]) await expect(page.getByTestId(id)).toBeVisible();
+    if (w === 1440) {
+      // a real PDF file is downloaded (made in the browser from the report on screen)
+      const download = page.waitForEvent("download");
+      await page.getByTestId("download-pdf").click();
+      const file = await download;
+      expect(file.suggestedFilename()).toMatch(/^CropDoc-Potato-Early-blight-\d{4}-\d{2}-\d{2}\.pdf$/);
+      const bytes = readFileSync((await file.path()) as string);
+      expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+      expect(bytes.length).toBeGreaterThan(20_000);
+    }
     await shot(page, `report-${w}`);
     if (w === 390) {
       // README picture: just the report card as a farmer sees it on a phone

@@ -50,8 +50,8 @@
   "result.confidence": "Confidence",
   "result.recommendations": "Recommendations",
   "result.top3": "Top 3 Predictions",
-  "result.gradcam": "Grad-CAM Heatmap",
-  "result.gradcamHelp": "Red areas influenced the prediction most.",
+  "result.gradcam": "Where the model looked",
+  "result.gradcamHelp": "Red areas influenced the answer most. This shows the model's attention, not proof of where the disease is.",
   "result.disclaimer": "This prediction is for general guidance only. Please consult an agriculture expert for final advice.",
   "result.lowConfidence": "Not sure, please consult an agriculture expert",
   "result.lowConfidenceBody": "The model is not confident about this photo. Try a sharper close-up of one leaf in daylight, or show the leaf to an expert.",
@@ -321,7 +321,7 @@
   "live.blurry": "Blurry: hold the phone still",
   "report.title": "Plant Analysis Report",
   "report.confidenceNote": "(model confidence after calibration)",
-  "report.riskNote": "General risk of this disease from the cited sources, not measured from your photo.",
+  "report.riskNote": "General risk of this disease from the cited sources. The model does not measure how badly your plant is affected.",
   "report.fullDetails": "View full details",
   "report.treatment": "Treatment guide",
   "report.askAssistant": "Ask AI assistant",
@@ -342,5 +342,8 @@
   "live.unknownCropHint": "Is it one of these crops? Choose it, so the scanner compares only that crop's diseases.",
   "upload.uploading": "Uploading photo… {n}%",
   "field.v2OwnerDeployed": "v2 is the app's model: the owner deployed it although it missed one rule fixed before testing (lab macro-F1 drop). It fixes most \"no supported leaf\" answers on real photos.",
-  "home.fieldAccuracy": "Accuracy on real-world photos"
+  "home.fieldAccuracy": "Accuracy on real-world photos",
+  "report.downloadPdf": "Download PDF",
+  "report.preparingPdf": "Preparing PDF…",
+  "report.pdfFailed": "The PDF could not be made on this device. Use your browser's Print → Save as PDF instead."
 }

@@ -117,6 +117,8 @@ export interface PredictResponse {
   crop_hint: string | null;
   district: string | null;
   model_version: string;
+  /** When the server analysed the photo (ISO 8601, UTC). */
+  scanned_at?: string;
   disclaimer: string;
 }
 

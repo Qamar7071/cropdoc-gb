@@ -141,6 +141,7 @@ class PredictResponse(BaseModel):
     crop_hint: str | None = None
     district: str | None = None
     model_version: str
+    scanned_at: str = Field("", description="When the server analysed the photo (ISO 8601, UTC).")
     disclaimer: str = "General guidance only, not a diagnosis. Please consult an agriculture expert."
 
 

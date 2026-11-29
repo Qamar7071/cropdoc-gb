@@ -50,7 +50,8 @@ Response (abridged):
   "scores": { "max_softmax": 0.97, "energy": -9.1 },
   "thresholds": { "min_confidence": 0.64, "max_energy": -3.93, "provisional": true, "source": "…" },
   "quality": { "checked": true, "ok": true, "issues": [], "brightness": 120.5, "sharpness": 410.2, "leaf_fraction": 0.61 },
-  "crop_hint": null, "district": "Skardu", "model_version": "quick-mbv3l-2026-11-09",
+  "crop_hint": null, "district": "Skardu", "model_version": "field-mbv3l-2026-11-26",
+  "scanned_at": "2026-11-29T10:15:02+00:00",
   "disclaimer": "General guidance only, not a diagnosis. Please consult an agriculture expert." }
 ```
 The numbers above are placeholders that show the shape only. Real values come from the model.

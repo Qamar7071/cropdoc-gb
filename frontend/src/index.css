@@ -77,6 +77,14 @@ html[lang="ur"] .latin {
   display: none;
 }
 
+/* "Download PDF" captures the report card with these rules switched on (see src/lib/pdf.ts) */
+[data-pdf] .no-print {
+  display: none !important;
+}
+[data-pdf] .print-only {
+  display: block !important;
+}
+
 @keyframes scan-line {
   0% {
     transform: translateY(0);

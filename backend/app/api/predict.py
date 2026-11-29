@@ -6,6 +6,7 @@ POST /api/predict/live: one camera frame in, a small answer out (live scanner, n
 from __future__ import annotations
 
 import time
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy.orm import Session
@@ -107,6 +108,7 @@ async def predict(
         crop_hint=hint,
         district=district_name,
         model_version=result["model_version"],
+        scanned_at=datetime.now(UTC).isoformat(timespec="seconds"),
     )
 
 
