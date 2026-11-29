@@ -21,6 +21,7 @@ export function ScannerPage() {
   const [save, setSave] = useState(true);
   const [result, setResult] = useState<PredictResponse | null>(() => lastScan.result);
   const restored = useRef(lastScan.result !== null);
+  const [progress, setProgress] = useState<number | null>(null); // upload progress 0-1 (slow mobile data)
 
   useEffect(() => {
     lastScan.file = file;
@@ -42,8 +43,17 @@ export function ScannerPage() {
   }, [previewUrl]);
 
   const mutation = useMutation({
-    mutationFn: async (vars: { file: File; save: boolean }) =>
-      api.predict(await prepareUpload(vars.file), { cropHint: cropHint || undefined, district: district || undefined, save: vars.save }),
+    mutationFn: async (vars: { file: File; save: boolean }) => {
+      setProgress(0);
+      const prepared = await prepareUpload(vars.file);
+      return api.predict(prepared, {
+        cropHint: cropHint || undefined,
+        district: district || undefined,
+        save: vars.save,
+        onProgress: setProgress,
+      });
+    },
+    onSettled: () => setProgress(null),
     onSuccess: (data) => {
       setResult(data);
       if (data.saved) {
@@ -89,6 +99,7 @@ export function ScannerPage() {
               result={result}
               previewUrl={previewUrl}
               loading={mutation.isPending}
+              uploadProgress={progress}
               error={mutation.error}
               saving={mutation.isPending}
               onSave={file ? () => mutation.mutate({ file, save: true }) : undefined}

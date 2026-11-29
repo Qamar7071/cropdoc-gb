@@ -12,7 +12,8 @@ import warnings
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-ALLOWED_FORMATS = {"JPEG", "PNG"}
+# MPO = the JPEG variant some phone cameras save (several pictures in one file; the first one is used)
+ALLOWED_FORMATS = {"JPEG", "MPO", "PNG", "WEBP"}
 
 
 class ImageRejected(ValueError):
@@ -41,18 +42,21 @@ def load_clean_image(data: bytes, max_bytes: int, max_pixels: int) -> Image.Imag
             image_format = probe.format
             width, height = probe.size
             if image_format not in ALLOWED_FORMATS:
-                raise ImageRejected("Only JPG and PNG images are supported.", 415)
+                raise ImageRejected("Only JPG, PNG and WebP images are supported.", 415)
             if width * height > max_pixels:
                 raise ImageRejected("Image dimensions are too large.", 413)
             probe.verify()  # detects truncated/corrupted files
             image = Image.open(io.BytesIO(data))
+            image.seek(0)  # multi-picture files (MPO, animated WebP): use the first picture
             image.load()
     except ImageRejected:
         raise
     except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
         raise ImageRejected("Image dimensions are too large.", 413) from exc
     except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as exc:
-        raise ImageRejected("The file is not a valid JPG or PNG image (it may be corrupted).", 415) from exc
+        raise ImageRejected(
+            "The file is not a valid JPG, PNG or WebP image (it may be corrupted).", 415
+        ) from exc
 
     image = ImageOps.exif_transpose(image)  # phone photos: apply rotation, then drop EXIF
     return _flatten_to_rgb(image)

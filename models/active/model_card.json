@@ -1,6 +1,6 @@
 {
-  "model_version": "quick-mbv3l-2026-11-09",
-  "name": "CropDoc GB quick model",
+  "model_version": "field-mbv3l-2026-11-26",
+  "name": "CropDoc field-robust model (v2)",
   "architecture": "MobileNetV3-Large (ImageNet-pretrained, timm) + global-average-pool + linear head",
   "num_classes": 38,
   "input": "RGB photo, resized to 256 px (shorter side), centre-cropped to 224\u00d7224",
@@ -19,51 +19,68 @@
     ]
   },
   "training": {
-    "recipe": "stage 1: linear head on frozen features (full train split); stage 2: fine-tune last 3 blocks + head for \u22643 epochs on a class-balanced subset (\u2264300 photos/class) with standard augmentation",
-    "selected": "stage2_finetune",
+    "recipe": "stage 1: weighted linear head on frozen features (lab train + field train); stage 2: fine-tune last 4 blocks + head for \u22646 epochs on \u2264200 lab photos/class (background randomization p=0.6) + field train photos \u00d73 (strong augmentation); best epoch by mean(lab val, field val) macro-F1",
     "seed": 42,
     "hardware": "CPU only (4 cores)",
-    "minutes": 15.6
+    "minutes": 43.2
   },
   "data": {
-    "dataset": "PlantVillage (colour photos, lab conditions)",
-    "split": "group-aware (photos of the same leaf never cross splits)",
+    "dataset": "PlantVillage (lab photos) + PlantDoc (real-world web photos)",
+    "split": "group-aware for both (near-duplicate photos never cross splits)",
     "split_sha256": "c45b4f872b7052fd78e539fadfae33c4ea150b7ec603e5d00ea57f00a671e904",
+    "field_split_sha256": "9bf7f6459172c3a2f794d43b828c80bb15f272fa97f598ce07056b4c0031ba6d",
     "sizes": {
       "train": 38010,
       "val": 8150,
-      "test": 8145
-    },
-    "source": {
-      "url": "https://github.com/spMohanty/PlantVillage-Dataset",
-      "commit": "7f7ecc7e1eaca78107e3affe7cb5abd9427e139a",
-      "paths": [
-        "raw/color",
-        "raw/segmented",
-        "leaf-map.json"
-      ],
-      "downloaded_utc": "2026-11-09T09:41:19+00:00"
+      "test": 8145,
+      "field_train": 1545,
+      "field_val": 387,
+      "field_test": 646
     }
   },
   "metrics": {
-    "test_accuracy": 0.9830570902394107,
-    "test_macro_f1": 0.9810468292499097,
+    "test_accuracy": 0.972621240024555,
+    "test_macro_f1": 0.967325539025825,
     "test_n": 8145,
-    "test_ece_calibrated": 0.002959950483233187,
-    "val_accuracy": 0.983680981595092,
-    "val_macro_f1": 0.980304869190541,
-    "source": "results/quick_model/metrics.json"
+    "test_ece_calibrated": 0.05311482008649501,
+    "field_test_accuracy": 0.6811145510835913,
+    "field_test_macro_f1": 0.6782831119704515,
+    "field_test_n": 646,
+    "field_test_crop_hint_accuracy": 0.7925696594427245,
+    "source": "results/field_model/comparison.json"
   },
   "calibration": {
-    "temperature": 1.0327781214773315,
-    "fitted_on": "validation"
+    "temperature": 0.9083136302722873,
+    "fitted_on": "domain-balanced validation"
   },
   "intended_use": "General guidance for farmers and students; not a diagnosis.",
   "limitations": [
-    "Trained only on lab photos (plain backgrounds); accuracy on real field photos is lower (see Field Intelligence).",
-    "Covers only the 38 PlantVillage classes (14 crops). Other crops, e.g. apricot, are unsupported.",
-    "Quick CPU model; a stronger model from the Colab sweep replaces it only if it scores better."
+    "Field photos used for training and testing are public web photos (PlantDoc), not Gilgit-Baltistan or Pakistani field photos; accuracy on local photos is not measured yet (GB study PENDING).",
+    "Covers only the 38 PlantVillage classes (14 crops). Wheat, rice, cotton, sugarcane, mango and apricot are not supported by the scanner.",
+    "Real-world accuracy is still much lower than lab accuracy: treat answers as a hint and confirm with an expert."
   ],
-  "onnx_sha256": "5ca8ba3b295d9a76548fae056347280a9e6b1ee346495c3a3aa6e6a1ef20badb",
-  "created_utc": "2026-11-09T11:06:12+00:00"
+  "onnx_sha256": "88c3870f5b2e581bda2989a70058b9d91baeb96db7c029a5b3963ff79e192e20",
+  "created_utc": "2026-11-26T22:15:03+00:00",
+  "deployment": {
+    "pre_registered_checks": {
+      "field_macro_f1_gain": {
+        "value": 0.45124924562227964,
+        "required": ">= 0.05",
+        "ok": true
+      },
+      "lab_macro_f1_drop": {
+        "value": 0.013721290224084748,
+        "required": "<= 0.01",
+        "ok": false
+      },
+      "non_leaf_confident_share": {
+        "value": 0.03654822335025381,
+        "required": "<= 0.05",
+        "ok": true
+      }
+    },
+    "passed_pre_registered_checks": false,
+    "deployed_by": "owner decision after seeing the results (docs/decisions.md D29): v2 fixes the live scanner's 'no supported leaf' answers on real photos; it missed the lab rule (macro-F1 drop <= 1 point)",
+    "replaced": "quick-mbv3l-2026-11-09 (v1, lab photos only)"
+  }
 }

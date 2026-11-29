@@ -1,10 +1,10 @@
 {
-  "temperature": 1.0327781214773315,
-  "fitted_on": "validation split (group-aware), ONNX logits",
+  "temperature": 0.9083136302722873,
+  "fitted_on": "domain-balanced validation (lab val + field val), ONNX logits",
   "thresholds": {
-    "min_confidence": 0.64,
-    "max_energy": -6.530911922454834,
+    "min_confidence": 0.775,
+    "max_energy": -1.2990119457244873,
     "provisional": false,
-    "source": "Milestone 2: chosen on validation data only (results/calibration/thresholds.json); behaviour on unseen diseases, non-leaf and real-world photos in results/ood/ood_summary.json. GB field check pending."
+    "source": "temperature + 'not sure' threshold on domain-balanced validation (lab = field weight), lowest confidence with >= 95% accuracy on kept photos; 'unsupported' energy threshold accepts >= 95% of validation photos in each domain (results/field_model/comparison.json). GB field check pending."
   }
 }

@@ -70,6 +70,11 @@ ENERGY_ACCEPT = 0.95
 PROMOTE_MIN_FIELD_GAIN = 0.05
 PROMOTE_MAX_LAB_DROP = 0.01
 PROMOTE_MAX_NONLEAF_CONFIDENT = 0.05
+CALIBRATION_RULE = (
+    f"temperature + 'not sure' threshold on domain-balanced validation (lab = field weight), "
+    f"lowest confidence with >= {TARGET_ACCURACY:.0%} accuracy on kept photos; 'unsupported' energy threshold "
+    f"accepts >= {ENERGY_ACCEPT:.0%} of validation photos in each domain"
+)
 
 
 # ============================================================================ data
@@ -293,9 +298,7 @@ def calibrate(lab_logits, y_lab, field_logits, y_field) -> dict:
         "val_coverage_at_min_confidence": conf["coverage"],
         "val_accuracy_at_min_confidence": conf["accuracy"],
         "target_reached": conf["reached"],
-        "rule": f"temperature + 'not sure' threshold on domain-balanced validation (lab = field weight), "
-        f"lowest confidence with >= {TARGET_ACCURACY:.0%} accuracy on kept photos; 'unsupported' energy threshold "
-        f"accepts >= {ENERGY_ACCEPT:.0%} of validation photos in each domain",
+        "rule": CALIBRATION_RULE,
     }
 
 
@@ -440,9 +443,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--summary-only", action="store_true", help="rewrite summary.json from an existing comparison.json"
     )
+    parser.add_argument(
+        "--install-saved",
+        action="store_true",
+        help="install the v2 model exactly as evaluated in comparison.json (owner decision, docs/decisions.md D29)",
+    )
     args = parser.parse_args(argv)
     if args.summary_only:
         write_json(OUT / "summary.json", summarize(read_json(OUT / "comparison.json")))
+        return 0
+    if args.install_saved:
+        install_saved()
         return 0
 
     seed_everything(args.seed)
@@ -627,10 +638,14 @@ def summarize(comparison: dict) -> dict:
             "calibration": block["calibration"],
         }
 
+    card_path = paths.MODELS_ACTIVE / "model_card.json"
+    card = read_json(card_path) if card_path.exists() else {}
     return {
         "question": comparison["question"],
         "field_data": comparison["field_data"],
         "candidate_version": comparison["candidate_version"],
+        "deployed": card.get("model_version") == comparison["candidate_version"],
+        "deployed_by": (card.get("deployment") or {}).get("deployed_by", ""),
         "v1": model("v1"),
         "v2": model("v2"),
         "field_accuracy_difference_v2_minus_v1": comparison["field_accuracy_difference_v2_minus_v1"],
@@ -642,6 +657,32 @@ def summarize(comparison: dict) -> dict:
         "source": "results/field_model/comparison.json",
         "created_utc": comparison["created_utc"],
     }
+
+
+def install_saved() -> None:
+    """Install the evaluated v2 (the ONNX file and thresholds in comparison.json) without retraining.
+
+    Used for the owner's decision to deploy v2 although it missed the pre-registered lab rule (D29). Nothing is
+    re-tuned: the same file, temperature and thresholds that produced the reported test numbers are installed."""
+    comparison = read_json(OUT / "comparison.json")
+    onnx_path = paths.CACHE / "field_export" / "model.onnx"
+    if not onnx_path.exists():
+        raise SystemExit(f"{onnx_path} is missing: run `make train-field` first.")
+    cal = {**comparison["v2"]["calibration"], "rule": CALIBRATION_RULE}
+    split = {name: range(n) for name, n in comparison["training"]["sizes"].items()}  # only len() is used
+    args = argparse.Namespace(**comparison["training"]["args"])
+    install(onnx_path, comparison["candidate_version"], cal, comparison["v2"], split, args, comparison)
+    card_path = paths.MODELS_ACTIVE / "model_card.json"
+    card = read_json(card_path)
+    card["deployment"] = {
+        "pre_registered_checks": comparison["promotion_checks"],
+        "passed_pre_registered_checks": comparison["promoted"],
+        "deployed_by": "owner decision after seeing the results (docs/decisions.md D29): v2 fixes the live "
+        "scanner's 'no supported leaf' answers on real photos; it missed the lab rule (macro-F1 drop <= 1 point)",
+        "replaced": "quick-mbv3l-2026-11-09 (v1, lab photos only)",
+    }
+    write_json(card_path, card)
+    log.info("installed the saved v2 by owner decision")
 
 
 def install(onnx_path: Path, version: str, cal: dict, v2: dict, split: dict, args, comparison: dict) -> None:

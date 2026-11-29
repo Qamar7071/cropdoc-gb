@@ -133,6 +133,7 @@ function FieldModelSection({ data }: { data: Json }) {
     return { key, ok: check.ok === true, value: asNumber(check.value), required: check.required };
   });
   const promoted = data.promoted === true;
+  const deployed = data.deployed === true;
   const show = (key: string, value: number | null) => (key === "non_leaf_confident_share" ? percent(value) : `${points(value)} ${t("field.points")}`);
   const limit = (key: string, required: unknown) => {
     const text = String(required ?? "");
@@ -173,8 +174,8 @@ function FieldModelSection({ data }: { data: Json }) {
         />
         <Tile label={`${t("field.nonLeafConfident")} · v2`} value={percent(asNumber(v2.non_leaf_confident_share))} />
       </dl>
-      <div className={`rounded-xl border p-3 ${promoted ? "border-brand-200 bg-brand-50" : "border-amber-300 bg-amber-50 text-amber-950"}`} data-testid="field-model-verdict">
-        <p className="font-bold">{promoted ? t("field.v2Promoted") : t("field.v2NotPromoted")}</p>
+      <div className={`rounded-xl border p-3 ${promoted || deployed ? "border-brand-200 bg-brand-50" : "border-amber-300 bg-amber-50 text-amber-950"}`} data-testid="field-model-verdict">
+        <p className="font-bold">{promoted ? t("field.v2Promoted") : deployed ? t("field.v2OwnerDeployed") : t("field.v2NotPromoted")}</p>
         <ul className="mt-2 space-y-1 text-sm">
           {checks.map((check) => (
             <li key={check.key} className="flex items-start gap-2">
@@ -398,7 +399,7 @@ function ContributeForm() {
     );
   return (
     <form onSubmit={submit} className="space-y-3" data-testid="contribute-form">
-      <input type="file" accept="image/jpeg,image/png" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full text-sm" required />
+      <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full text-sm" required />
       <label className="block text-sm font-semibold text-gray-800">
         {t("field.label")}
         <select value={label} onChange={(e) => setLabel(e.target.value)} className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 font-normal">

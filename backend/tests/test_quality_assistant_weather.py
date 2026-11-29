@@ -54,6 +54,25 @@ def test_quality_measures_dark_and_blurry_photos():
     assert blurry["sharpness"] < sharp["sharpness"] / 10
 
 
+def test_leaf_fraction_tells_a_leaf_from_a_wall():
+    leaf = measure(Image.open(io.BytesIO(_photo("ok"))))  # leaf-green synthetic photo
+    wall = measure(Image.new("RGB", (320, 320), (180, 170, 160)))  # grey-beige, like a wall
+    soil = measure(Image.new("RGB", (320, 320), (120, 85, 50)))  # brown soil is not counted as leaf
+    assert leaf["leaf_fraction"] > 0.5 and wall["leaf_fraction"] == 0 and soil["leaf_fraction"] == 0
+
+
+def test_no_leaf_is_reported_only_when_the_light_is_fine():
+    limits = QualityThresholds(min_brightness=40, max_brightness=230, min_sharpness=0, min_leaf_fraction=0.07)
+    wall = Image.new("RGB", (320, 320), (180, 170, 160))
+    assert limits.assess(wall)["issues"] == ["no_leaf"]
+    dark_leaf = Image.open(io.BytesIO(_photo("dark")))  # dark photos lose their colours: say "too dark"
+    assert (
+        limits.assess(dark_leaf)["issues"][0] == "too_dark"
+        and "no_leaf" not in limits.assess(dark_leaf)["issues"]
+    )
+    assert limits.assess(Image.open(io.BytesIO(_photo("ok"))))["ok"] is True
+
+
 def test_without_thresholds_file_the_check_is_skipped(tmp_path):
     assert QualityThresholds.load(tmp_path / "missing.json").assess(Image.new("RGB", (50, 50))) == {
         "checked": False,

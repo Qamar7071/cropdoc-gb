@@ -34,7 +34,8 @@ def block_headline_gap() -> str:
     return (
         table + f"\n\nAccuracy drop lab → real-world: **{_ci(gap['accuracy_drop'])} points**. "
         f"PlantDoc photos identical to a PlantVillage photo: {gap['contamination']['plantdoc_photos_identical_to_plantvillage']}.\n\n"
-        "_Source: `results/shift/plantdoc_gap.json` (deployed model; PlantDoc = public web photos, not GB photos)._"
+        "_Source: `results/shift/plantdoc_gap.json` (model v1, trained on lab photos only, the app's model until "
+        "2026-11-29; PlantDoc = public web photos, not GB photos)._"
     )
 
 
@@ -98,7 +99,7 @@ def block_ood_table() -> str:
     if thr:
         b = thr["behaviour"]
         text += (
-            "\n\nWith the thresholds now used by the app (chosen on validation data only): lab photos are answered "
+            "\n\nWith model v1's thresholds (chosen on validation data only): lab photos are answered "
             f"confidently {pct(b['lab_test']['confident']['share'])} of the time; real-world photos "
             f"{pct(b['plantdoc_real_world']['confident']['share'])}"
         )
@@ -123,7 +124,7 @@ def block_shortcut() -> str:
         )
     if cam:
         lines.append(
-            f"- Deployed model, leaf painted grey (background only): {pct(cam['accuracy_leaf_removed'])} accuracy; "
+            f"- Model v1, leaf painted grey (background only): {pct(cam['accuracy_leaf_removed'])} accuracy; "
             f"background removed (leaf on black): {pct(cam['accuracy_background_removed'])}; original photos: "
             f"{pct(cam['accuracy_original'])}."
         )

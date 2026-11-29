@@ -42,9 +42,10 @@ export interface DiseaseReport {
 export interface QualityReport {
   checked: boolean;
   ok: boolean;
-  issues: ("too_dark" | "too_bright" | "blurry")[];
+  issues: ("no_leaf" | "too_dark" | "too_bright" | "blurry")[];
   brightness?: number | null;
   sharpness?: number | null;
+  leaf_fraction?: number | null;
 }
 
 export interface Health {
@@ -338,6 +339,28 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+/** POST a form with upload progress (0-1). fetch() cannot report upload progress, XMLHttpRequest can. */
+function upload<T>(path: string, form: FormData, onProgress: (share: number) => void): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", path);
+    xhr.responseType = "json";
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress(event.loaded / event.total);
+    };
+    xhr.onerror = () => reject(new ApiError(0, "network"));
+    xhr.onload = () => {
+      const body = xhr.response as { detail?: unknown } | null;
+      if (xhr.status >= 200 && xhr.status < 300) resolve(body as T);
+      else {
+        const detail = body?.detail;
+        reject(new ApiError(xhr.status, typeof detail === "string" ? detail : detail ? JSON.stringify(detail) : xhr.statusText));
+      }
+    };
+    xhr.send(form);
+  });
+}
+
 function query(params: Record<string, string | number | undefined | null>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -350,12 +373,13 @@ function query(params: Record<string, string | number | undefined | null>): stri
 export const api = {
   health: () => request<Health>("/api/health"),
   model: () => request<ModelInfo>("/api/model"),
-  predict: (file: File, options: { cropHint?: string; district?: string; save: boolean }) => {
+  predict: (file: File, options: { cropHint?: string; district?: string; save: boolean; onProgress?: (share: number) => void }) => {
     const form = new FormData();
     form.append("image", file);
     if (options.cropHint) form.append("crop_hint", options.cropHint);
     if (options.district) form.append("district", options.district);
     form.append("save", String(options.save));
+    if (options.onProgress) return upload<PredictResponse>("/api/predict", form, options.onProgress);
     return request<PredictResponse>("/api/predict", { method: "POST", body: form });
   },
   predictLive: (frame: Blob, options: { cropHint?: string; signal?: AbortSignal }) => {

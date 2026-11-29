@@ -22,7 +22,9 @@ export function KeyFacts() {
   const metrics = model.data.model_card.metrics ?? {};
   const facts = [
     { label: t("home.testAccuracy"), value: percent(asNumber(metrics.test_accuracy)) },
-    { label: t("home.macroF1"), value: asNumber(metrics.test_macro_f1)?.toFixed(3) ?? "—" },
+    ...(asNumber(metrics.field_test_accuracy) !== null
+      ? [{ label: t("home.fieldAccuracy"), value: percent(asNumber(metrics.field_test_accuracy)) }]
+      : [{ label: t("home.macroF1"), value: asNumber(metrics.test_macro_f1)?.toFixed(3) ?? "—" }]),
     { label: t("home.classes"), value: String(model.data.classes.length) },
     { label: t("home.testImages"), value: asNumber(metrics.test_n)?.toLocaleString("en") ?? "—" },
   ];

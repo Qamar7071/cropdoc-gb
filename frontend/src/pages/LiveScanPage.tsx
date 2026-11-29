@@ -1,6 +1,6 @@
 /* Live Scan: point the camera at a leaf and the answer appears on screen, like a scanner. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, History, Lock, RotateCcw, ScanLine, VideoOff, X } from "lucide-react";
+import { Camera, History, Image as ImageIcon, Lock, RotateCcw, ScanLine, VideoOff, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -26,6 +26,7 @@ export function LiveScanPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
   const photoInput = useRef<HTMLInputElement>(null);
+  const galleryInput = useRef<HTMLInputElement>(null);
 
   const [paused, setPaused] = useState(false);
   const [showHeatmap, setShowHeatmap] = useState(true);
@@ -126,7 +127,14 @@ export function LiveScanPage() {
     camera.retry();
   }
 
-  const fallback = <CameraFallback problem={camera.problem} onPhoto={() => photoInput.current?.click()} onRetry={camera.retry} />;
+  const fallback = (
+    <CameraFallback
+      problem={camera.problem}
+      onPhoto={() => photoInput.current?.click()}
+      onGallery={() => galleryInput.current?.click()}
+      onRetry={camera.retry}
+    />
+  );
 
   return (
     <div className="bg-gray-950 lg:bg-[linear-gradient(180deg,#0b3d1f_0,#0b3d1f_300px,#dcebdf_300px,#e7f2e9_100%)]">
@@ -182,12 +190,18 @@ export function LiveScanPage() {
             canCapture={running || still !== null}
             captureError={report.error}
           />
-          {still && (
-            <Button variant="secondary" className="mt-4 w-full" onClick={backToCamera}>
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              {t("live.backToCamera")}
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {still && (
+              <Button variant="secondary" className="w-full" onClick={backToCamera}>
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                {t("live.backToCamera")}
+              </Button>
+            )}
+            <Button variant="secondary" className="w-full" onClick={() => galleryInput.current?.click()} data-testid="live-gallery">
+              <ImageIcon className="h-4 w-4" aria-hidden="true" />
+              {t("live.gallery")}
             </Button>
-          )}
+          </div>
           <div className="mt-5 hidden lg:block">
             <PhoneConnect compact />
           </div>
@@ -217,10 +231,22 @@ export function LiveScanPage() {
       <input
         ref={photoInput}
         type="file"
-        accept="image/jpeg,image/png"
+        accept="image/jpeg,image/png,image/webp"
         capture="environment"
         className="hidden"
         data-testid="live-photo-input"
+        onChange={(event) => {
+          acceptPhoto(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
+      {/* same as above without "capture": opens the gallery / file picker instead of the camera app */}
+      <input
+        ref={galleryInput}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        data-testid="live-gallery-input"
         onChange={(event) => {
           acceptPhoto(event.target.files?.[0]);
           event.target.value = "";
@@ -230,7 +256,17 @@ export function LiveScanPage() {
   );
 }
 
-function CameraFallback({ problem, onPhoto, onRetry }: { problem: CameraProblem | null; onPhoto: () => void; onRetry: () => void }) {
+function CameraFallback({
+  problem,
+  onPhoto,
+  onGallery,
+  onRetry,
+}: {
+  problem: CameraProblem | null;
+  onPhoto: () => void;
+  onGallery: () => void;
+  onRetry: () => void;
+}) {
   const { t } = useI18n();
   const Icon = problem === "insecure" ? Lock : VideoOff;
   return (
@@ -244,6 +280,10 @@ function CameraFallback({ problem, onPhoto, onRetry }: { problem: CameraProblem 
         <Button onClick={onPhoto} data-testid="live-take-photo">
           <Camera className="h-4 w-4" aria-hidden="true" />
           {t("live.takePhoto")}
+        </Button>
+        <Button variant="secondary" onClick={onGallery}>
+          <ImageIcon className="h-4 w-4" aria-hidden="true" />
+          {t("live.gallery")}
         </Button>
         {problem !== "insecure" && problem !== "unsupported" && (
           <Button variant="secondary" onClick={onRetry}>

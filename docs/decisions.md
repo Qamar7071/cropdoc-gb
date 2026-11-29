@@ -252,3 +252,37 @@ Windows). They now compare against `tempfile.gettempdir()`, so the same check pa
 **Verified here (Windows, Python 3.11):** backend tests pass, frontend tests, type check and lint pass, `npm ci && npm
 run build` works, and the root `index.py` with `VERCEL=1` reports `model_loaded: true` and serves the web app.
 **Not verified here:** a real Vercel build. ML tests need PyTorch, which is not installed in this environment.
+
+## 2026-11-29 · D29 Owner decision: deploy model v2 although it missed the pre-registered lab rule
+**Problem reported by the owner:** the live scanner says "No supported leaf in the box" while a leaf is clearly
+visible. **Cause (measured):** the camera code is correct (it crops exactly the scan box, 384 px, same preprocessing
+as uploads); model v1 learned only from lab photos, and its "unfamiliar photo" energy check rejects 84.8% of
+real-world leaf photos (`results/field_model/comparison.json`, v1 field test). **Decision (owner, after seeing the
+D23 results and the question "deploy v2 although it breaks rule 5?"):** deploy v2. Nothing was re-tuned: the
+evaluated ONNX file, temperature and thresholds were installed as they are (`python -m cropdoc.field_model
+--install-saved`; `model_card.json` records the failed check and the owner decision). **What stays true:** v2 missed
+the pre-registered rule (lab macro-F1 drop 1.37 > 1 point); README, MODEL_CARD and the Field Intelligence page say
+so. **Checked through the app:** every test photo was sent through the app's own upload code (`make verify-model`):
+lab test 97.26% (same as reported); real-world test first 68.06% on 645 of 646 photos, because the 646th was a phone
+MPO file the upload check rejected; after that fix (D30) 68.11% on all 646, identical to the reported number. **Rule 5** now also requires "not worse on the real-world
+test split", and `make promote` refuses sweep runs without a real-world result, so a lab-only model cannot replace
+v2 silently. The v1 research results (lab → field gap, OOD, shortcut) stay as a study of the lab-trained model.
+
+## 2026-11-29 · D30 Scanner fixes: leaf check, clearer messages, calmer live loop, phone photo formats
+1. **Leaf check:** leaf fraction = share of pixels with a plant colour (hue 40–170°, not grey, not dark; brown is
+   excluded because soil is brown). Limit from validation photos only, as for the other checks: at most 1% of
+   domain-balanced validation photos flagged → 7.0% (`models/active/quality.json`). Measured: flags 50.3% of
+   everyday non-leaf photos (ImageNet sample, evaluation only), 1.2% of lab and 1.5% of real-world test leaves. The
+   leaf check runs only when the light is fine (a dark or washed-out photo loses its colours; it gets "too dark"/
+   "too bright" instead). Result: `retake_photo` with issue `no_leaf`, message "No leaf in the box".
+2. **Three different answers** instead of one: no leaf / poor photo → "take another photo" (with the reason);
+   leaf visible but unlike any supported crop → "Unfamiliar leaf: choose the crop" (crop selector hint); low
+   confidence → "Not sure: fit one whole leaf inside the box" (the old "move closer" was wrong advice when the leaf
+   was too close).
+3. **Bug:** the Live Scan photo fallback showed a dark/blurry photo as "unsupported"; it now asks for a retake.
+4. **Live loop:** the light meter used only the top-left corner of the box (now the whole box); an unchanged,
+   recognised leaf is not re-sent (thumbnail difference, re-checked every 3 s); no requests while the browser is
+   offline (message + automatic restart); growing back-off after failures (1.5 → 10 s); continuous auto-focus where
+   the camera offers it; "Choose a photo" (gallery) next to "Take a photo".
+5. **Uploads:** WebP and MPO (the JPEG variant some phone cameras save) are accepted (found by `make verify-model`:
+   a real PlantDoc photo was MPO); upload progress bar (XMLHttpRequest: fetch cannot report upload progress).

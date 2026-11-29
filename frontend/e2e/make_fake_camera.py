@@ -1,8 +1,13 @@
 """Turn a leaf photo into a Y4M video file that Chromium can use as a fake webcam in e2e tests.
 
-Usage: python make_fake_camera.py <photo.jpg> <out.y4m> [width height cover|contain]
-Default: the photo fills a 640x480 landscape frame (webcam). For a phone held upright use
-720 1280 contain (the leaf fills the width, like a farmer holding the phone over one leaf).
+Usage: python make_fake_camera.py <photo.jpg> <out.y4m> [width height cover|contain|inside]
+Default: the photo fills a 640x480 landscape frame (webcam).
+  contain: the leaf fills the frame width (letterboxed).
+  inside : the whole leaf sits in the middle at 40% of the frame width, as the app tells farmers to hold it
+           ("fit the leaf inside the box"). Used for the phone test: Chromium's fake camera turns a portrait
+           source into a square 720x720 feed, and on a 390 px phone screen the scan box then covers only the
+           middle half of the frame, so a frame-filling leaf would show only its centre (measured: model v2
+           answers "not sure", 0.761, on that crop; 0.90-0.98 when 60-100% of the leaf is in the box).
 Converted to YUV 4:2:0, one frame (Chromium loops it).
 """
 
@@ -16,6 +21,10 @@ mode = sys.argv[5] if len(sys.argv) > 5 else "cover"
 source = Image.open(sys.argv[1]).convert("RGB")
 if mode == "contain":
     photo = ImageOps.pad(source, (W, H), Image.Resampling.BICUBIC, color=(38, 44, 36))
+elif mode == "inside":
+    side = round(0.4 * min(W, H))
+    photo = Image.new("RGB", (W, H), (38, 44, 36))
+    photo.paste(ImageOps.fit(source, (side, side), Image.Resampling.BICUBIC), ((W - side) // 2, (H - side) // 2))
 else:
     photo = ImageOps.fit(source, (W, H), Image.Resampling.BICUBIC)
 ycbcr = np.asarray(photo.convert("YCbCr"), dtype=np.float32)

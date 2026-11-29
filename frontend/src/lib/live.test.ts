@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { LivePredictResponse, Status } from "./api";
-import { lightingOf, LiveSmoother, meanBrightness, reticleSourceRect } from "./live";
+import { lightingOf, LiveSmoother, meanBrightness, reticleSourceRect, frameDifference, stillPhase } from "./live";
 
 function frame(class_id: string, status: Status = "confident", confidence = 0.9): LivePredictResponse {
   return {
@@ -97,5 +97,25 @@ describe("LiveSmoother", () => {
     smoother.push(frame("A", "low_confidence", 0.5));
     const view = smoother.push(frame("A", "low_confidence", 0.5));
     expect(view.phase).toBe("unsure");
+  });
+});
+
+describe("frameDifference: did the picture in the scan box change?", () => {
+  const solid = (grey: number) => new Uint8ClampedArray(Array.from({ length: 16 * 4 }, (_, i) => (i % 4 === 3 ? 255 : grey)));
+  it("is 0 for the same picture and grows with the change", () => {
+    expect(frameDifference(solid(100), solid(100))).toBe(0);
+    expect(frameDifference(solid(100), solid(110))).toBeCloseTo(10, 5);
+  });
+  it("treats different sizes as a full change", () => {
+    expect(frameDifference(solid(100), new Uint8ClampedArray(8))).toBe(255);
+  });
+});
+
+describe("stillPhase: a single photo gets the same meaning as live frames", () => {
+  it("asks for a retake for dark, blurry or leafless photos instead of saying unsupported", () => {
+    expect(stillPhase("retake_photo")).toBe("retake");
+    expect(stillPhase("confident")).toBe("locked");
+    expect(stillPhase("low_confidence")).toBe("unsure");
+    expect(stillPhase("not_a_leaf_or_unsupported_crop")).toBe("unsupported");
   });
 });

@@ -1,0 +1,42 @@
+{
+  "question": "Does the app's own code path (upload checks, server preprocessing, thresholds) reproduce the reported test results of the deployed model?",
+  "model_version": "field-mbv3l-2026-11-26",
+  "lab_test": {
+    "n": 8145,
+    "skipped_unreadable": 0,
+    "accuracy": 0.972621240024555,
+    "macro_f1": 0.967325539025825,
+    "status_share": {
+      "confident": 0.9033763044812768,
+      "low_confidence": 0.09662369551872314
+    },
+    "reported_accuracy": 0.972621240024555,
+    "reported_macro_f1": 0.967325539025825,
+    "accuracy_difference_points": 0.0,
+    "reported_status_share": {
+      "confident": 0.9033763044812768,
+      "low_confidence": 0.09662369551872314,
+      "not_a_leaf_or_unsupported_crop": 0.0
+    }
+  },
+  "field_test": {
+    "n": 646,
+    "skipped_unreadable": 0,
+    "accuracy": 0.6811145510835913,
+    "macro_f1": 0.6782831119704515,
+    "status_share": {
+      "confident": 0.521671826625387,
+      "low_confidence": 0.4179566563467492,
+      "not_a_leaf_or_unsupported_crop": 0.06037151702786378
+    },
+    "reported_accuracy": 0.6811145510835913,
+    "reported_macro_f1": 0.6782831119704515,
+    "accuracy_difference_points": 0.0,
+    "reported_status_share": {
+      "confident": 0.5232198142414861,
+      "low_confidence": 0.4179566563467492,
+      "not_a_leaf_or_unsupported_crop": 0.058823529411764705
+    }
+  },
+  "minutes": 1.0141037146250407
+}

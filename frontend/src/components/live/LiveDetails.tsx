@@ -50,6 +50,11 @@ export function LiveDetails(props: Props) {
             ))}
           </select>
         </label>
+        {liveView.phase === "unsupported" && !props.cropHint && (
+          <p className="w-full rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950" data-testid="live-crop-help">
+            {t("live.unknownCropHint")}
+          </p>
+        )}
         {stats.roundTripMs != null && (
           <span dir="ltr" className="latin flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-700" title={t("live.speedHelp")}>
             <Timer className="h-3.5 w-3.5" aria-hidden="true" />

@@ -106,7 +106,8 @@ location is rounded to about 10 km before it leaves the computer. Turn it off wi
   devices), and the firewall must allow Python on private networks.
 
 ## The headline finding: the lab → field gap
-The deployed model is excellent on lab photos and poor on real-world photos of the **same 28 diseases**:
+Model v1, trained on lab photos only (the app's model until 2026-11-29), is excellent on lab photos and poor on
+real-world photos of the **same 28 diseases**:
 <!-- BEGIN:headline_gap -->
 | Same 28 classes | Lab photos (PlantVillage test) | Real-world photos (PlantDoc) | Real-world + crop hint |
 |---|---|---|---|
@@ -119,7 +120,7 @@ The deployed model is excellent on lab photos and poor on real-world photos of t
 
 Accuracy drop lab → real-world: **77.2 (95% CI 75.6 to 78.9) points**. PlantDoc photos identical to a PlantVillage photo: 0.
 
-_Source: `results/shift/plantdoc_gap.json` (deployed model; PlantDoc = public web photos, not GB photos)._
+_Source: `results/shift/plantdoc_gap.json` (model v1, trained on lab photos only, the app's model until 2026-11-29; PlantDoc = public web photos, not GB photos)._
 <!-- END:headline_gap -->
 
 **What helps (measured):**
@@ -146,7 +147,7 @@ _Source: `results/shift/fewshot_plantdoc.json`, figure `results/shift/fewshot_pl
 | Non-leaf photos (everyday objects) | 0.976 | 0.991 | 985 |
 | Real-world leaf photos (PlantDoc) vs lab photos | 0.956 | 0.967 | 2,578 |
 
-With the thresholds now used by the app (chosen on validation data only): lab photos are answered confidently 94.0% of the time; real-world photos 14.3%; non-leaf photos 2.8%. The rest get "not sure" or "unsupported".
+With model v1's thresholds (chosen on validation data only): lab photos are answered confidently 94.0% of the time; real-world photos 14.3%; non-leaf photos 2.8%. The rest get "not sure" or "unsupported".
 
 _Source: `results/ood/ood_summary.json`, `results/calibration/thresholds.json`._
 <!-- END:ood_table -->
@@ -154,7 +155,7 @@ _Source: `results/ood/ood_summary.json`, `results/calibration/thresholds.json`._
 **Why it happens (shortcut learning):** PlantVillage photos of a class share the same plain background.
 <!-- BEGIN:shortcut -->
 - A classifier that sees **only the background** (leaf pixels removed) reaches 59.8% accuracy; one that sees only an 8-pixel border reaches 61.4% (chance: 2.6%, majority class: 3.2%).
-- Deployed model, leaf painted grey (background only): 24.3% accuracy; background removed (leaf on black): 82.8%; original photos: 98.4%.
+- Model v1, leaf painted grey (background only): 24.3% accuracy; background removed (leaf on black): 82.8%; original photos: 98.4%.
 - Grad-CAM: 28.5% of the heat falls outside the leaf, while the background covers 40.8% of the image (median ratio 0.67; below 1 = focused on the leaf).
 
 _Source: `results/background/background_summary.json`, `results/explain/cam_outside_leaf.json`._
@@ -166,7 +167,7 @@ with background randomization so the plain lab background stops being a shortcut
 45 minutes on 4 CPU cores). The deployment rules were written down **before** any test result was seen
 (`docs/decisions.md`, D22). Both models were then tested once on the same unseen photos:
 <!-- BEGIN:field_model -->
-| Measure | v1 (deployed, lab photos only) | v2 (lab + real-world photos) |
+| Measure | v1 (lab photos only) | v2 (lab + real-world photos; **the app's model**) |
 |---|---|---|
 | Lab test photos: accuracy | 98.3% | 97.3% |
 | Lab test photos: macro-F1 | 0.981 | 0.967 |
@@ -177,14 +178,15 @@ with background randomization so the plain lab background stops being a shortcut
 | Real-world: accuracy when 'confident' | 44.2% | 85.2% |
 | Non-leaf photos answered 'confident' | 2.8% | 3.7% |
 
-Test photos: 8,145 lab, 646 real-world (PlantDoc web photos, not Gilgit-Baltistan). Real-world accuracy difference v2 − v1: +44.7 points (95% CI +40.1 to +49.2); lab: -1.0 points (95% CI -1.4 to -0.7). Rules: real-world macro-F1 gain 45.12 points (rule: ≥ 5.00 points) ✓; lab macro-F1 drop 1.37 points (rule: ≤ 1.00 points) ✗; non-leaf photos answered 'confident' 3.7% (rule: ≤ 5.0%) ✓. **v2 is not deployed**: it failed a rule fixed before testing, so the app keeps v1.
+Test photos: 8,145 lab, 646 real-world (PlantDoc web photos, not Gilgit-Baltistan). Real-world accuracy difference v2 − v1: +44.7 points (95% CI +40.1 to +49.2); lab: -1.0 points (95% CI -1.4 to -0.7). Rules: real-world macro-F1 gain 45.12 points (rule: ≥ 5.00 points) ✓; lab macro-F1 drop 1.37 points (rule: ≤ 1.00 points) ✗; non-leaf photos answered 'confident' 3.7% (rule: ≤ 5.0%) ✓. v2 missed a rule fixed before testing; **the owner decided to deploy it anyway** because it fixes the live scanner's "no supported leaf" answers on real photos (`docs/decisions.md` D29).
 
 _Source: `results/field_model/summary.json` (from `comparison.json`)._
 <!-- END:field_model -->
 
-v2 is far better on real-world photos, but it missed the pre-registered lab rule (macro-F1 may drop by at most
-1 point), so **the app still uses v1**. The rule is not changed after the fact; whether to deploy v2 anyway is the
-owner's decision and would be logged in `docs/decisions.md`. Remaining v2 mistakes are mostly between look-alike
+v2 is far better on real-world photos but missed the pre-registered lab rule (macro-F1 may drop by at most 1 point).
+The rule was not changed after the fact: **the owner decided to deploy v2 anyway** (`docs/decisions.md` D29), because
+v1 answered "No supported leaf" for most real leaves in the live scanner. The app's own upload code reproduces the
+test results (`make verify-model` → `results/field_model/app_pipeline_check.json`). Remaining v2 mistakes are mostly between look-alike
 diseases (corn gray leaf spot vs northern leaf blight, tomato septoria vs bacterial spot, potato vs tomato late
 blight): see the confusion matrices in `results/field_model/`. **Class imbalance**
 (`results/data_audit/class_balance.json`): lab training photos per class range from 108 to 3,854 and real-world ones
@@ -226,17 +228,20 @@ trusted on *real* field photos, which is why the field study comes first.
 <!-- BEGIN:quick_metrics -->
 | Metric | Value |
 |---|---|
-| Test accuracy (group-aware split, lab photos) | 98.31% |
-| Test macro-F1 | 0.981 |
-| Test photos | 8,145 |
-| Validation accuracy / macro-F1 | 98.37% / 0.980 |
-| Calibration error (ECE) before → after temperature | 0.0032 → 0.0030 |
-| Temperature (fitted on validation) | 1.033 |
-| 'Confident' threshold / test coverage / accuracy when confident | 0.64 / 98.8% / 98.9% |
-| Training time (CPU only) | 15.6 min |
-| Model | MobileNetV3-Large (ImageNet-pretrained, timm) + global-average-pool + linear head · `quick-mbv3l-2026-11-09` |
+| Lab test photos (PlantVillage, group-aware): accuracy / macro-F1 | 97.26% / 0.967 |
+| Lab test photos | 8,145 |
+| Real-world test photos (PlantDoc, group-aware): accuracy / macro-F1 | 68.11% / 0.678 |
+| Real-world test photos | 646 |
+| Real-world, crop chosen by the farmer: accuracy | 79.26% |
+| Calibration error (ECE) lab / real-world | 0.053 / 0.074 |
+| Real-world: answered 'confident' / accuracy when confident | 52.3% / 85.2% |
+| Temperature / 'confident' threshold / 'unsupported' energy limit (validation only) | 0.908 / 0.775 / -1.30 |
+| Training time (CPU only) | 43.2 min |
+| Model | MobileNetV3-Large (ImageNet-pretrained, timm) + global-average-pool + linear head · `field-mbv3l-2026-11-26` |
 
-_Source: `results/quick_model/metrics.json`, `models/active/model_card.json`._
+Deployed by the owner's decision although it missed the pre-registered lab rule (`docs/decisions.md` D29).
+
+_Source: `models/active/model_card.json`, `models/active/calibration.json`, `results/field_model/summary.json`._
 <!-- END:quick_metrics -->
 
 <!-- BEGIN:data_facts -->
@@ -293,9 +298,9 @@ _Source: `results/export/benchmark.json`, `results/export/parity.json`._
 <!-- END:research_status -->
 
 ## Limitations (honest)
-- The deployed model is a **quick CPU-trained** model trained only on lab photos. Real-world accuracy is low (see above),
-  so treat any answer on a field photo as a hint, not a result. Model v2 is much better on real-world photos but is
-  not deployed because it missed a pre-registered lab-accuracy rule (see "model v2" above).
+- The deployed model (v2) was trained on a CPU with lab photos and public real-world web photos. It is right far less
+  often on real-world photos than on lab photos (tables above), so treat any answer as a hint and confirm with an
+  expert. It has not been tested on Gilgit-Baltistan photos yet.
 - The photo check only measures light and sharpness. It cannot tell whether a sharp photo shows the right leaf; the
   "unsupported" warning handles that, and it is not perfect either.
 - Severity (risk) is the disease's general potential for loss from the cited sources, **not** a measurement of how

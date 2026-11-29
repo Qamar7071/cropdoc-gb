@@ -57,7 +57,7 @@ export function ErrorBanner({ error, onRetry }: { error: unknown; onRetry?: () =
   const { t } = useI18n();
   let message = t("errors.generic");
   if (error instanceof ApiError) {
-    if (error.status === 0) message = t("errors.network");
+    if (error.status === 0) message = error.message === "offline" ? t("live.offline") : t("errors.network");
     else if (error.status === 503) message = `${t("errors.modelMissing")}: ${error.message}`;
     else message = error.message || message;
   }

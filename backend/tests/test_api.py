@@ -73,6 +73,18 @@ def test_predict_png_with_transparency(make_client, tiny_model_dir):
     assert response.status_code == 200, response.text
 
 
+def test_predict_webp_and_phone_mpo_photos(make_client, tiny_model_dir):
+    """WebP and MPO (the JPEG variant some phone cameras save) are real phone formats: accept them."""
+    client = make_client(tiny_model_dir)
+    assert upload(client, image_bytes("WEBP"), "leaf.webp", "image/webp").status_code == 200
+    first, second = io.BytesIO(image_bytes()), io.BytesIO(image_bytes(color=(90, 160, 70)))
+    mpo = io.BytesIO()
+    Image.open(first).save(mpo, format="MPO", save_all=True, append_images=[Image.open(second)])
+    assert Image.open(io.BytesIO(mpo.getvalue())).format == "MPO"
+    response = upload(client, mpo.getvalue(), "phone.jpg", "image/jpeg")
+    assert response.status_code == 200, response.text
+
+
 def test_crop_hint_restricts_classes(make_client, tiny_model_dir):
     body = upload(make_client(tiny_model_dir), image_bytes(), crop_hint="tomato").json()
     assert body["crop_hint"] == "Tomato"

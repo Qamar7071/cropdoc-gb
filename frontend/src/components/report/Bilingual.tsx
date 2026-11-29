@@ -140,6 +140,10 @@ export function StatusPill({ view }: { view: View }) {
 }
 
 const QUALITY_ISSUES = {
+  no_leaf: {
+    en: "No leaf was found in the photo (or in the scan box). Hold one leaf inside the box, about a hand-span from the camera.",
+    ur: "تصویر (یا اسکین باکس) میں کوئی پتا نہیں ملا۔ ایک پتا باکس کے اندر رکھیں، کیمرے سے تقریباً ایک بالشت کے فاصلے پر۔",
+  },
   too_dark: { en: "The photo is too dark. Take it in daylight or move out of the shade.", ur: "تصویر بہت اندھیری ہے۔ دن کی روشنی میں یا سائے سے باہر تصویر لیں۔" },
   too_bright: { en: "The photo is too bright (glare). Avoid direct sun on the leaf or the lens.", ur: "تصویر بہت زیادہ روشن ہے۔ پتے یا کیمرے پر براہ راست دھوپ سے بچیں۔" },
   blurry: { en: "The photo is blurry. Hold the phone still and tap the leaf to focus.", ur: "تصویر دھندلی ہے۔ فون کو ساکن رکھیں اور فوکس کے لیے پتے پر ٹیپ کریں۔" },

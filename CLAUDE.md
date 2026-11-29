@@ -24,7 +24,10 @@ Plan: `docs/PLAN.md`. Decisions: `docs/decisions.md` (append, never rewrite hist
    reported metrics. Model selection, temperature and thresholds use validation data
    only; test and field sets are evaluation-only.
 5. Swap a new model into `models/active/` **only** if it beats the current one on the
-   group-aware test split (macro-F1), and regenerate `model_card.json` from result files.
+   group-aware test split (macro-F1) and is not worse on the real-world (PlantDoc group-aware)
+   test split, or if it passes promotion checks written in `docs/decisions.md` before testing,
+   or by an explicit owner decision logged there (D29: v2). Regenerate `model_card.json` from
+   result files, and check the installed model through the app's code (`make verify-model`).
 6. Urdu strings are machine-written: keep `frontend/src/i18n/ur.json` and
    `backend/app/data/diseases_ur.json` marked "needs native review".
 7. Use design references in `design/` as inspiration only; original branding (CropDoc GB),
@@ -60,6 +63,7 @@ make data       # download PlantVillage (+ masks) and PlantDoc
 make split      # manifest, duplicate groups, group-aware + naive splits
 make train      # quick CPU model -> models/active (scripts/train_quick.py)
 make train-field  # model v2 (lab + real-world photos); installs only if the D22 rules pass
+make verify-model # run every test photo through the app's own upload code; compare with the reported numbers
 make quality    # photo-check limits (dark/bright/blurry) from validation photos -> models/active/quality.json
 make api        # run backend on http://localhost:8000 (serves built frontend)
 make phone      # HTTPS on the Wi-Fi (self-signed) so phones can use Live Scan; prints the address

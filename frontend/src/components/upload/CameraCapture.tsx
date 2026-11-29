@@ -20,7 +20,7 @@ export function CameraButton({ onFile }: { onFile: (file: File) => void }) {
       <input
         ref={fallbackInput}
         type="file"
-        accept="image/jpeg,image/png"
+        accept="image/jpeg,image/png,image/webp"
         capture="environment"
         className="hidden"
         onChange={(event) => {

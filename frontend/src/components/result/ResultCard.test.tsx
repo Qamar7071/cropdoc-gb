@@ -58,7 +58,7 @@ test("unsupported input hides recommendations", () => {
   renderWithProviders(
     <ResultCard result={result({ status: "not_a_leaf_or_unsupported_crop" })} previewUrl={null} loading={false} error={null} />,
   );
-  expect(screen.getByTestId("uncertain-warning")).toHaveTextContent("does not look like a supported leaf");
+  expect(screen.getByTestId("uncertain-warning")).toHaveTextContent("looks unfamiliar to the scanner");
   expect(screen.queryByText("Remove infected leaves")).not.toBeInTheDocument();
 });
 

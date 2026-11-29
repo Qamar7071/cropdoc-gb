@@ -13,7 +13,7 @@ export interface CameraState {
   facing: "environment" | "user";
 }
 
-type TorchCapabilities = MediaTrackCapabilities & { torch?: boolean };
+type TorchCapabilities = MediaTrackCapabilities & { torch?: boolean; focusMode?: string[] };
 
 export function cameraProblemOf(error: unknown): CameraProblem {
   const name = error instanceof DOMException || error instanceof Error ? error.name : "";
@@ -76,6 +76,10 @@ export function useCamera(video: React.RefObject<HTMLVideoElement | null>, activ
         }
         const track = media.getVideoTracks()[0];
         const capabilities = (track?.getCapabilities?.() ?? {}) as TorchCapabilities;
+        // keep the leaf sharp: continuous auto-focus where the camera offers it (many Android phones)
+        if (track && capabilities.focusMode?.includes("continuous")) {
+          track.applyConstraints({ advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet] }).catch(() => undefined);
+        }
         const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
         if (cancelled) return;
         setTorch({ on: false, broken: false });

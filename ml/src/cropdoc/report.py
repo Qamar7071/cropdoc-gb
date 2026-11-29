@@ -35,8 +35,57 @@ def num(value: float | None, digits: int = 3) -> str:
 
 
 # ----------------------------------------------------------------------------- blocks
+def block_active_field_model(card: dict) -> str:
+    """The deployed model when it is the field-robust model (v2): lab AND real-world test results."""
+    m = card["metrics"]
+    summary = _load("results/field_model/summary.json") or {}
+    cal = _load("models/active/calibration.json") or {}
+    th = cal.get("thresholds", {})
+    lab, field = (
+        (summary.get("v2") or {}).get("lab_test", {}),
+        (summary.get("v2") or {}).get("field_test", {}),
+    )
+    rows = [
+        (
+            "Lab test photos (PlantVillage, group-aware): accuracy / macro-F1",
+            f"{pct(m['test_accuracy'], 2)} / {num(m['test_macro_f1'])}",
+        ),
+        ("Lab test photos", f"{m['test_n']:,}"),
+        (
+            "Real-world test photos (PlantDoc, group-aware): accuracy / macro-F1",
+            f"{pct(m['field_test_accuracy'], 2)} / {num(m['field_test_macro_f1'])}",
+        ),
+        ("Real-world test photos", f"{m['field_test_n']:,}"),
+        ("Real-world, crop chosen by the farmer: accuracy", pct(m.get("field_test_crop_hint_accuracy"), 2)),
+        (
+            "Calibration error (ECE) lab / real-world",
+            f"{num(lab.get('ece_calibrated'))} / {num(field.get('ece_calibrated'))}",
+        ),
+        (
+            "Real-world: answered 'confident' / accuracy when confident",
+            f"{pct(field.get('confident_share'))} / {pct(field.get('confident_accuracy'))}",
+        ),
+        (
+            "Temperature / 'confident' threshold / 'unsupported' energy limit (validation only)",
+            f"{num(cal.get('temperature'))} / {num(th.get('min_confidence'), 3)} / {num(th.get('max_energy'), 2)}",
+        ),
+        ("Training time (CPU only)", f"{card['training']['minutes']:.1f} min"),
+        ("Model", f"{card['architecture']} · `{card['model_version']}`"),
+    ]
+    table = "| Metric | Value |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in rows)
+    note = ""
+    if card.get("deployment"):
+        note = "\n\nDeployed by the owner's decision although it missed the pre-registered lab rule (`docs/decisions.md` D29)."
+    return (
+        table + note + "\n\n_Source: `models/active/model_card.json`, `models/active/calibration.json`, "
+        "`results/field_model/summary.json`._"
+    )
+
+
 def block_quick_metrics() -> str:
     card = _load("models/active/model_card.json")
+    if card and card.get("metrics", {}).get("source") == "results/field_model/comparison.json":
+        return block_active_field_model(card)
     metrics = _load("results/quick_model/metrics.json")
     if not card or not metrics:
         return f"{PENDING}: run `make train` (scripts/train_quick.py)."
@@ -90,6 +139,7 @@ def block_field_model() -> str:
     if not summary:
         return f"{PENDING}: run `make train-field` (CPU, about 1 hour)."
     v1, v2 = summary["v1"], summary["v2"]
+    deployed = summary.get("deployed", False)
     rows = [
         ("Lab test photos: accuracy", "lab_test", "accuracy", lambda v: pct(v)),
         ("Lab test photos: macro-F1", "lab_test", "macro_f1", num),
@@ -99,7 +149,11 @@ def block_field_model() -> str:
         ("Real-world: share answered 'confident'", "field_test", "confident_share", lambda v: pct(v)),
         ("Real-world: accuracy when 'confident'", "field_test", "confident_accuracy", lambda v: pct(v)),
     ]
-    lines = ["| Measure | v1 (deployed, lab photos only) | v2 (lab + real-world photos) |", "|---|---|---|"]
+    v2_head = (
+        "v2 (lab + real-world photos; **the app's model**)" if deployed else "v2 (lab + real-world photos)"
+    )
+    v1_head = "v1 (lab photos only)" if deployed else "v1 (deployed, lab photos only)"
+    lines = [f"| Measure | {v1_head} | {v2_head} |", "|---|---|---|"]
     for label, domain, key, fmt in rows:
         lines.append(f"| {label} | {fmt(v1[domain][key])} | {fmt(v2[domain][key])} |")
     lines.append(
@@ -126,11 +180,15 @@ def block_field_model() -> str:
         verdicts.append(
             f"{names.get(key, key)} {show(key, check['value'])} (rule: {need}) {'✓' if check['ok'] else '✗'}"
         )
-    decision = (
-        "**v2 passed every rule and is the deployed model.**"
-        if summary["promoted"]
-        else "**v2 is not deployed**: it failed a rule fixed before testing, so the app keeps v1."
-    )
+    if summary["promoted"]:
+        decision = "**v2 passed every rule and is the deployed model.**"
+    elif deployed:
+        decision = (
+            "v2 missed a rule fixed before testing; **the owner decided to deploy it anyway** because it fixes the "
+            'live scanner\'s "no supported leaf" answers on real photos (`docs/decisions.md` D29).'
+        )
+    else:
+        decision = "**v2 is not deployed**: it failed a rule fixed before testing, so the app keeps v1."
     return (
         "\n".join(lines)
         + f"\n\nTest photos: {n_lab:,} lab, {n_field:,} real-world (PlantDoc web photos, not Gilgit-Baltistan). "

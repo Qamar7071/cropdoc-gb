@@ -14,7 +14,7 @@ const dataDir = mkdtempSync(join(tmpdir(), "cropdoc-e2e-"));
 const fakeCamera = join(dataDir, "leaf.y4m");
 execFileSync(PYTHON, ["e2e/make_fake_camera.py", "public/examples/early-blight.jpg", fakeCamera]);
 const fakePhoneCamera = join(dataDir, "leaf-portrait.y4m");
-execFileSync(PYTHON, ["e2e/make_fake_camera.py", "public/examples/early-blight.jpg", fakePhoneCamera, "720", "1280", "contain"]);
+execFileSync(PYTHON, ["e2e/make_fake_camera.py", "public/examples/early-blight.jpg", fakePhoneCamera, "720", "1280", "inside"]);
 const cameraArgs = (file: string) => [
   "--use-fake-device-for-media-stream",
   "--use-fake-ui-for-media-stream",

@@ -106,9 +106,10 @@ class QualityReport(BaseModel):
 
     checked: bool = False
     ok: bool = True
-    issues: list[str] = Field(default_factory=list, description="too_dark, too_bright, blurry")
+    issues: list[str] = Field(default_factory=list, description="no_leaf, too_dark, too_bright, blurry")
     brightness: float | None = None
     sharpness: float | None = None
+    leaf_fraction: float | None = Field(None, description="Share of pixels with a plant colour (0-1).")
 
 
 class DiseaseBrief(BaseModel):

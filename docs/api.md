@@ -24,7 +24,7 @@ Class list (`id`, `crop`, `disease`, `healthy`), supported `crops`, the 10 GB `d
 ### `POST /api/predict` (multipart/form-data)
 | field | type | notes |
 |---|---|---|
-| `image` | file | JPG or PNG, ≤ 5 MB. Checked by decoding with Pillow (the extension is ignored). |
+| `image` | file | JPG (incl. phone MPO), PNG or WebP, ≤ 5 MB. Checked by decoding with Pillow (the extension is ignored). |
 | `crop_hint` | string, optional | one of `/api/model` `crops`; only that crop's classes compete |
 | `district` | string, optional | one of Skardu, Gilgit, Hunza, Nagar, Ghizer, Astore, Diamer, Ghanche, Shigar, Kharmang |
 | `save` | bool, default `true` | save the scan (EXIF-free image, thumbnail, Grad-CAM, result) to history |
@@ -49,7 +49,7 @@ Response (abridged):
   "heatmap_png": "<base64 PNG: heatmap only>", "model_view_jpeg": "<base64 JPEG: the crop the model saw>",
   "scores": { "max_softmax": 0.97, "energy": -9.1 },
   "thresholds": { "min_confidence": 0.64, "max_energy": -3.93, "provisional": true, "source": "…" },
-  "quality": { "checked": true, "ok": true, "issues": [], "brightness": 120.5, "sharpness": 410.2 },
+  "quality": { "checked": true, "ok": true, "issues": [], "brightness": 120.5, "sharpness": 410.2, "leaf_fraction": 0.61 },
   "crop_hint": null, "district": "Skardu", "model_version": "quick-mbv3l-2026-11-09",
   "disclaimer": "General guidance only, not a diagnosis. Please consult an agriculture expert." }
 ```
@@ -59,12 +59,14 @@ The numbers above are placeholders that show the shape only. Real values come fr
 - `confident`: the calibrated top-class probability is ≥ `min_confidence` and the energy is ≤ `max_energy`.
 - `low_confidence`: the top-class probability is below `min_confidence`. Show "Not sure, please consult an agriculture expert".
 - `not_a_leaf_or_unsupported_crop`: the energy score is above `max_energy`. The photo looks unlike anything in training (a non-leaf, or an unsupported crop such as apricot).
-- `retake_photo`: the photo is too dark, too bright or blurry (`quality.issues`: `too_dark`, `too_bright`, `blurry`).
+- `retake_photo`: the photo is too dark, too bright, shows no leaf, or is blurry (`quality.issues`: `too_dark`,
+  `too_bright`, `no_leaf`, `blurry`; the leaf check runs only when the light is fine).
   The app shows "please take another photo" with advice and **never shows the disease**; the scan is **not saved**.
   The other fields are still filled (the model always runs) but must not be shown as a result.
 
-`quality` comes from `models/active/quality.json`: brightness is the mean grey level (0–255) and sharpness the
-variance of the Laplacian (edge strength) after resizing to 384 px. The limits are the 1st/99th percentiles of
+`quality` comes from `models/active/quality.json`: brightness is the mean grey level (0–255), sharpness the
+variance of the Laplacian (edge strength) after resizing to 384 px, and leaf_fraction the share of pixels with a
+plant colour (yellow-green to blue-green, not grey or dark; measured at 128 px). The limits are the 1st/99th percentiles of
 real validation photos (lab and field weighted equally), measured by `python -m cropdoc.research.quality`
 (`results/quality/quality_summary.json`). Without that file the check is skipped (`checked: false`).
 
@@ -76,7 +78,7 @@ officer"); no product names or doses anywhere (enforced by tests in English and 
 
 Errors:
 - 413: the file or the image dimensions are too large.
-- 415: not a valid JPG/PNG.
+- 415: not a valid JPG/PNG/WebP.
 - 422: unknown crop_hint or district.
 - 429: rate limit (default 30 per minute per IP on `/api/predict` and `/api/contribute`; live frames and the assistant have their own buckets, below).
 - 503: no model is loaded. A prediction is never invented.

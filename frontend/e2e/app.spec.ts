@@ -165,18 +165,22 @@ test("large phone photos are shrunk in the browser before upload (hosts limit re
   expect(statSync(big).size).toBeGreaterThan(3.5 * 1024 * 1024);
 
   const page = await openPage(browser, 1280, 900);
-  // record the size of the photo the app actually sends (runs in the browser)
+  // record the size of the photo the app actually sends (uploads use XMLHttpRequest for the progress bar)
   await page.addInitScript(() => {
-    type Body = { get?: (name: string) => { size?: number } | null };
+    // runs in the browser (this file is type-checked without DOM types, hence the casts)
+    type Form = { get: (name: string) => unknown };
     const scope = globalThis as unknown as {
-      fetch: (input: unknown, init?: { body?: Body }) => Promise<unknown>;
       sentBytes?: number;
+      XMLHttpRequest: { prototype: { send: (this: unknown, body?: unknown) => void } };
+      FormData: new () => Form;
+      Blob: new () => { size: number };
     };
-    const original = scope.fetch.bind(globalThis);
-    scope.fetch = (input, init) => {
-      const image = typeof init?.body?.get === "function" ? init.body.get("image") : null;
-      if (image && typeof image.size === "number") scope.sentBytes = image.size;
-      return original(input, init);
+    const proto = scope.XMLHttpRequest.prototype;
+    const send = proto.send;
+    proto.send = function (body?: unknown) {
+      const image = body instanceof scope.FormData ? (body as Form).get("image") : null;
+      if (image instanceof scope.Blob) scope.sentBytes = (image as { size: number }).size;
+      return send.call(this, body);
     };
   });
   await page.goto("/scanner");

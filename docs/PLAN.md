@@ -101,3 +101,35 @@ Statistics: mean ± std over 3 seeds; paired bootstrap 95% CIs for the pre-regis
 3. **The one-command Windows start can fail** (no Python, PATH, proxy). → Runtime deps are pure wheels (no torch); start.bat checks for Python ≥ 3.10 and prints fix steps; the fresh-unzip test runs on Linux here; Windows is untested here (flagged).
 4. **The leakage groups may be wrong** (pHash misses re-shot leaves; embeddings can over-merge). → Thresholds are scored against the official leaf map, group sizes audited, and leakage reported at several thresholds.
 5. **Unsafe or wrong content** (disease advice, machine-written Urdu). → Cultural practices only, never chemicals or doses, real source URLs, `needs_review` flags, Urdu file marked "needs native review", and a disclaimer on every result.
+
+## 6. Milestone 4: farmer platform (owner's master brief, 2026-11-29)
+**Audit (measured, not assumed).** Stack: FastAPI + SQLite + ONNX Runtime backend, React 19 + Vite + TypeScript +
+Tailwind v4 PWA, `cropdoc` training package; 274 pytest, 21 vitest and 14 Playwright tests passing. Working: photo
+scanner, live scanner, bilingual report, photo check, history, dashboard, library, Field Intelligence, assistant,
+crops, tips, weather card, phone mode, Vercel deployment.
+Bugs and causes found:
+1. **"No supported leaf in the box" with a leaf in view:** the camera path is correct (exact scan-box crop, 384 px,
+   same preprocessing as uploads). The cause is the deployed lab-only model v1: its "unfamiliar photo" energy check
+   rejects 84.8% of real-world leaf photos (`results/field_model/comparison.json`). Fix: deploy model v2 (5.9%
+   rejected, 68.1% correct vs 23.4%), the owner's decision (D29).
+2. The photo fallback on the Live Scan page reports a too-dark/blurry photo as "unsupported" instead of "retake".
+3. No leaf-presence check, so "no leaf in the box", "unknown crop" and "poor photo" are not told apart.
+4. The live loop keeps sending frames when nothing changes and has no offline state.
+5. Uploads: no WebP, no progress indicator.
+Gaps against the brief: My Farm, weather page (7 days, wind alerts, update time), PDF download, voice input and
+read-aloud, image questions and saved chats in the assistant, Shina/Balti, offline data, calendar, market prices,
+expert support, admin with login.
+
+**Honesty constraints for this milestone:** no machine-made Shina or Balti text (framework + translator workflow,
+marked PENDING); no invented market prices or expert profiles (entered by an administrator with source and date,
+empty states otherwise); disease detection needs the server and is never claimed to work offline.
+
+| Phase | Work | Gate |
+|---|---|---|
+| 2 | v2 deployed and verified through the app's own inference code; leaf check; clear retake / no-leaf / unknown-crop messages; live loop: skip unchanged frames, offline pause, focus, gallery, crop fallback; WebP + upload progress | tests + e2e green |
+| 3 | report: scientific name (cited), weather risk factors, date/time, photo + attention map (labelled as model attention), PDF download, share | e2e |
+| 4 | bottom navigation (Home, My Farm, Scan, Assistant, More) and dashboard (welcome, weather, feature cards, recent activity) | e2e phone + desktop |
+| 5 | My Farm (farms, fields, activities, photos; offline-first with sync), weather page, assistant voice/read-aloud/image/history | API + e2e |
+| 6 | language framework incl. Shina/Balti (PENDING translation), offline caching + status, farming guide and calendar from sourced content | e2e offline |
+| 7 | market prices, experts, consultations, admin dashboard with login and roles, monitoring | API + e2e |
+| 8 | full test pass (desktop + Android emulation), production build, docs, zip, push | all green |

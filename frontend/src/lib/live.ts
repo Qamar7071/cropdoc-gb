@@ -44,6 +44,26 @@ export function meanBrightness(rgba: Uint8ClampedArray, step = 4): number {
   return count ? total / count : 0;
 }
 
+/** Mean difference in grey level (0-255) between two equally sized RGBA thumbnails: "how much changed?" */
+export function frameDifference(a: Uint8ClampedArray, b: Uint8ClampedArray): number {
+  if (a.length !== b.length || !a.length) return 255;
+  let total = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    const ga = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2];
+    const gb = 0.299 * b[i] + 0.587 * b[i + 1] + 0.114 * b[i + 2];
+    total += Math.abs(ga - gb);
+  }
+  return total / (a.length / 4);
+}
+
+/** Phase for a single still photo (no voting): the same meaning as for live frames. */
+export function stillPhase(status: Status): LivePhase {
+  if (status === "confident") return "locked";
+  if (status === "low_confidence") return "unsure";
+  if (status === "retake_photo") return "retake";
+  return "unsupported";
+}
+
 export type Lighting = "ok" | "dark" | "bright";
 
 export function lightingOf(brightness: number): Lighting {

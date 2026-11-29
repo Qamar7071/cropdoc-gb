@@ -2,6 +2,8 @@
   "question": "Does training with real-world photos + background randomization close the lab\u2192field gap?",
   "field_data": "PlantDoc (public web photos, own group-aware split; NOT Gilgit-Baltistan photos)",
   "candidate_version": "field-mbv3l-2026-11-26",
+  "deployed": true,
+  "deployed_by": "owner decision after seeing the results (docs/decisions.md D29): v2 fixes the live scanner's 'no supported leaf' answers on real photos; it missed the lab rule (macro-F1 drop <= 1 point)",
   "v1": {
     "lab_test": {
       "n": 8145,

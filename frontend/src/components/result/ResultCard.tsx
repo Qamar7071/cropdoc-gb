@@ -39,6 +39,8 @@ interface Props {
   saving?: boolean;
   /** "Scan another plant": clears the current photo and result. */
   onReset?: () => void;
+  /** Upload progress 0-1 while the photo is being sent (null = unknown / done). */
+  uploadProgress?: number | null;
 }
 
 function Row({ label, labelUr, children }: { label: string; labelUr: string; children: React.ReactNode }) {
@@ -53,7 +55,7 @@ function Row({ label, labelUr, children }: { label: string; labelUr: string; chi
   );
 }
 
-export function ResultCard({ result, previewUrl, loading, error, onSave, saving, onReset }: Props) {
+export function ResultCard({ result, previewUrl, loading, error, onSave, saving, onReset, uploadProgress }: Props) {
   const { t, crop, lang } = useI18n();
   const { district } = useDistrict();
   const [copied, setCopied] = useState(false);
@@ -106,7 +108,16 @@ export function ResultCard({ result, previewUrl, loading, error, onSave, saving,
 
       {loading && (
         <div className="space-y-4" data-testid="result-loading">
-          <p className="text-sm font-semibold text-brand-800">{t("result.analyzing")}</p>
+          {uploadProgress != null && uploadProgress < 1 ? (
+            <div data-testid="upload-progress">
+              <p className="text-sm font-semibold text-brand-800">{t("upload.uploading", { n: Math.round(uploadProgress * 100) })}</p>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-200" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(uploadProgress * 100)}>
+                <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${Math.round(uploadProgress * 100)}%` }} />
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm font-semibold text-brand-800">{t("result.analyzing")}</p>
+          )}
           <div className="grid gap-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
             <Skeleton className="aspect-square w-full" />
             <div className="space-y-3">
@@ -145,7 +156,7 @@ export function ResultCard({ result, previewUrl, loading, error, onSave, saving,
                 <p className="mt-1 text-sm">{view === "unsupported" ? t("result.unsupportedBody") : t("result.lowConfidenceBody")}</p>
                 <p lang="ur" dir="rtl" className="urdu mt-1 text-right text-sm">
                   {view === "unsupported"
-                    ? "یہ معاون پتا نہیں لگتا، یا یہ ایسی فصل ہو سکتی ہے جسے ماڈل نہیں جانتا۔ براہ کرم زرعی ماہر سے مشورہ کریں۔"
+                    ? "یہ پتا اسکینر کے لیے اجنبی ہے: ہو سکتا ہے یہ ایسی فصل ہو جسے اسکینر نہیں جانتا (مثلاً خوبانی یا اخروٹ)۔ اگر یہ معاون فصلوں میں سے ہے تو فصل منتخب کر کے دوبارہ اسکین کریں، ورنہ زرعی ماہر سے مشورہ کریں۔"
                     : "ماڈل کو اس تصویر پر یقین نہیں۔ دن کی روشنی میں ایک پتے کی صاف قریبی تصویر لیں، یا پتا کسی ماہر کو دکھائیں۔"}
                 </p>
               </div>

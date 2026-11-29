@@ -5,8 +5,8 @@ export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 /** Photos above this are shrunk first: the server accepts 5 MB, some hosts (Vercel) only 4.5 MB per request. */
 export const SEND_AS_IS_BYTES = 3.5 * 1024 * 1024;
 const MAX_SIDE = 2048; // far more than the model needs (it looks at 224 x 224) and enough for history
-const ALLOWED_TYPES = ["image/jpeg", "image/png"];
-const ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png"];
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp"];
 
 export type FileProblem = "type" | "size" | null;
 

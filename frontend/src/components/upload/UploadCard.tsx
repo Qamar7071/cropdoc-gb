@@ -126,7 +126,7 @@ export function UploadCard({ file, previewUrl, busy, cropHint, save, onFile, onC
         <input
           ref={input}
           type="file"
-          accept="image/jpeg,image/png"
+          accept="image/jpeg,image/png,image/webp"
           className="hidden"
           data-testid="file-input"
           onChange={(event) => {

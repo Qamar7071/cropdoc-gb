@@ -1,8 +1,10 @@
 """Promote a finished sweep run to models/active, ONLY if it beats the current model (``make promote RUN=<id>``).
 
-Rule (CLAUDE.md rule 5): compare macro-F1 on the group-aware test split. If the candidate is better,
-export it to ONNX (with the parity check), fit thresholds on validation with the Milestone-2 rule,
-and regenerate model_card.json from the run's result files. Otherwise nothing changes.
+Rule (CLAUDE.md rule 5): compare macro-F1 on the group-aware test split. When the current model also has a
+real-world (field) test result (model v2 and later), the candidate must have one too and must not be worse on
+it: a lab-only model that is 1 point better on lab photos but far worse on farmers' photos is not "better".
+If the candidate passes, export it to ONNX (with the parity check), fit thresholds on validation with the
+Milestone-2 rule, and regenerate model_card.json from the run's result files. Otherwise nothing changes.
 """
 
 from __future__ import annotations
@@ -49,6 +51,19 @@ def main(argv: list[str] | None = None) -> int:
     if candidate <= current and not args.force:
         log.info("not promoted: the current model is as good or better")
         return 0
+    current_field = current_card["metrics"].get("field_test_macro_f1")
+    candidate_field = metrics["sets"].get("field_test", {}).get("macro_f1")
+    if current_field is not None and not args.force:
+        if candidate_field is None:
+            log.info(
+                "not promoted: the current model has a real-world test result (macro-F1 %.4f) and the candidate "
+                "has none; evaluate it on the PlantDoc group-aware test split first",
+                current_field,
+            )
+            return 0
+        if candidate_field < current_field:
+            log.info("not promoted: worse on real-world photos (%.4f < %.4f)", candidate_field, current_field)
+            return 0
 
     model = build_model(metrics["config"]["model"]["arch"], len(CLASS_IDS), pretrained=False)
     model.load_state_dict(torch.load(run["run_dir"] / "best.pt", map_location="cpu", weights_only=True))
