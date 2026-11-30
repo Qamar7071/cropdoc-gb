@@ -67,3 +67,15 @@ test("empty and loading states", () => {
   expect(screen.getByTestId("result-empty")).toBeInTheDocument();
   rerender(<ResultCard result={null} previewUrl={null} loading error={null} />);
 });
+
+test("a healthy answer says plainly that red on the attention map is not disease", () => {
+  renderWithProviders(
+    <ResultCard
+      result={result({ class_id: "Tomato___healthy", crop: "Tomato", disease: "Healthy", healthy: true, confidence: 0.99 })}
+      previewUrl={null}
+      loading={false}
+      error={null}
+    />,
+  );
+  expect(screen.getByTestId("gradcam-help")).toHaveTextContent("red does not mean disease");
+});

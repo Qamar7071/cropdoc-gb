@@ -605,5 +605,6 @@
   "market.source": "Source",
   "market.title": "Market Rates",
   "nav.experts": "Expert Support",
-  "nav.market": "Market Rates"
+  "nav.market": "Market Rates",
+  "result.gradcamHelpHealthy": "This leaf looks healthy. The colours only show which parts the model looked at to decide: red does not mean disease."
 }

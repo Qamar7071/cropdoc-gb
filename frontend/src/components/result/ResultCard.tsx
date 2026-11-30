@@ -331,7 +331,7 @@ export function ResultCard({ result, previewUrl, loading, error, onSave, saving,
           {showsDisease && (
             <div className="grid gap-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
               <TopPredictions items={result.top3} />
-              <GradcamViewer overlay={result.gradcam_png} heatmap={result.heatmap_png} modelView={result.model_view_jpeg} />
+              <GradcamViewer overlay={result.gradcam_png} heatmap={result.heatmap_png} modelView={result.model_view_jpeg} healthy={result.healthy} />
             </div>
           )}
 
