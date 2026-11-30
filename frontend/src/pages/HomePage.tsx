@@ -9,9 +9,11 @@ import {
   Lightbulb,
   Microscope,
   Sprout,
+  Store,
   Tractor,
   TriangleAlert,
   Upload,
+  UserCheck,
   UserRound,
   Video,
   Wheat,
@@ -232,9 +234,11 @@ export function FarmerDashboard() {
           <Tile to="/guide" testId="tile-crops" icon={<Wheat className="h-7 w-7" />} title={t("guide.title")} titleUr="کاشتکاری کی رہنمائی" body={t("home.cropsBody")} />
         </div>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Tile to="/history" testId="tile-history" icon={<History className="h-7 w-7" />} title={t("nav.history")} titleUr="میری اسکین ہسٹری" body={t("home.historyBody")} />
         <Tile to="/tips" testId="tile-tips" icon={<Lightbulb className="h-7 w-7" />} title={t("tips.title")} titleUr="کاشتکاری کے مشورے" body={t("home.tipsBody")} />
+        <Tile to="/market" testId="tile-market" icon={<Store className="h-7 w-7" />} title={t("nav.market")} titleUr="منڈی کے نرخ" body={t("home.marketBody")} />
+        <Tile to="/experts" testId="tile-experts" icon={<UserCheck className="h-7 w-7" />} title={t("nav.experts")} titleUr="ماہرین سے مدد" body={t("home.expertsBody")} />
         <Tile to="/library" testId="tile-library" icon={<Sprout className="h-7 w-7" />} title={t("nav.library")} titleUr="بیماریوں کی لائبریری" body={t("home.libraryBody")} />
         <Tile
           testId="tile-language"

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field, field_validator
 
 from app.api.deps import get_assistant
@@ -66,7 +66,12 @@ def status(assistant: Assistant = Depends(get_assistant)) -> dict:
 
 
 @router.post("/assistant/chat", response_model=ChatResponse)
-def chat(body: ChatRequest, assistant: Assistant = Depends(get_assistant)) -> ChatResponse:
+def chat(body: ChatRequest, request: Request, assistant: Assistant = Depends(get_assistant)) -> ChatResponse:
     """Answer the farmer's latest message. Without an AI credential, verified knowledge-base passages are returned."""
     result = assistant.answer([m.model_dump() for m in body.messages], class_id=body.class_id)
+    metrics = getattr(request.app.state, "metrics", None)
+    if (
+        metrics is not None
+    ):  # AI answers, knowledge-base answers and AI failures (ai_unavailable) for the admin page
+        metrics.add(f"assistant.{result['mode']}" + (f".{result['notice']}" if result.get("notice") else ""))
     return ChatResponse(**result)

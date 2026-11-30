@@ -113,6 +113,14 @@ class Settings:
         os.environ.get("CROPDOC_ASSISTANT_RATE_LIMIT_PER_MINUTE", "20")
     )
     farm_rate_limit_per_minute: int = int(os.environ.get("CROPDOC_FARM_RATE_LIMIT_PER_MINUTE", "120"))
+    login_rate_limit_per_minute: int = int(os.environ.get("CROPDOC_LOGIN_RATE_LIMIT_PER_MINUTE", "10"))
+    # first administrator, created at start-up only while no staff account exists (never hard-coded)
+    admin_username: str | None = field(
+        default_factory=lambda: os.environ.get("CROPDOC_ADMIN_USERNAME") or None
+    )
+    admin_password: str | None = field(
+        default_factory=lambda: os.environ.get("CROPDOC_ADMIN_PASSWORD") or None
+    )
     # set by `run.py --phone`: the app is served over HTTPS on the local network for phones
     phone_mode: bool = field(default_factory=lambda: os.environ.get("CROPDOC_PHONE_MODE", "") == "1")
     public_urls: list[str] = field(default_factory=lambda: _env_list("CROPDOC_PUBLIC_URLS", []))

@@ -1,4 +1,5 @@
 import { Mountain, Sprout } from "lucide-react";
+import { Link } from "react-router";
 
 import { useI18n } from "../i18n";
 import { LeafMark } from "./Logo";
@@ -20,6 +21,11 @@ export function Footer() {
             <span className="text-[15px] font-semibold">{item.text}</span>
           </div>
         ))}
+      </div>
+      <div className="mx-auto max-w-[1480px] px-6 pb-4 text-xs text-white/70 lg:px-12">
+        <Link to="/admin" className="underline hover:text-white" data-testid="staff-link">
+          {t("footer.staff")}
+        </Link>
       </div>
       <svg viewBox="0 0 200 120" className="pointer-events-none absolute -bottom-6 end-0 hidden h-36 w-60 opacity-90 lg:block" aria-hidden="true">
         <path d="M120 120c-10-40 10-80 60-100-5 50-25 85-60 100z" fill="#22c55e" />

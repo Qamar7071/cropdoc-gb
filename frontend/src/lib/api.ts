@@ -440,3 +440,119 @@ export const api = {
     return request<{ saved: boolean; id: string }>("/api/contribute", { method: "POST", body: form });
   },
 };
+
+// ------------------------------------------------------------------------------------------------ community + admin
+export interface MarketPriceItem {
+  id: number;
+  crop: string;
+  market: string;
+  district: string;
+  price: number;
+  unit: string;
+  currency: string;
+  observed_on: string;
+  source: string;
+  source_url: string;
+}
+
+export interface ExpertItem {
+  id: number;
+  name: string;
+  title: string;
+  organisation: string;
+  district: string;
+  phone: string;
+  email: string;
+  languages: string;
+  verification: string;
+  verified_on: string;
+}
+
+export interface ConsultationItem {
+  id: string;
+  district: string;
+  crop: string;
+  question: string;
+  status: "open" | "answered" | "closed";
+  answer: string;
+  answered_by: string;
+  created_at: string;
+  answered_at: string | null;
+  photos: string[];
+  contact?: string;
+}
+
+export interface StaffUser {
+  id: number;
+  username: string;
+  name: string;
+  role: "admin" | "editor" | "expert" | "translator";
+  active: boolean;
+}
+
+export interface AdminStats {
+  saved_scans: number;
+  saved_scans_by_status: Record<string, number>;
+  saved_scans_per_day: { day: string; count: number }[];
+  feedback: { correct: number; incorrect: number };
+  consultations: Record<string, number>;
+  market_prices: number;
+  experts: number;
+  translations: Record<string, number>;
+  live: { since: string; counts: Record<string, number> };
+}
+
+export interface ContentItem {
+  item: string;
+  title: string;
+  sources: string[];
+  needs_review: boolean;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  note: string;
+}
+
+export interface TranslationRow {
+  key: string;
+  value: string;
+  status: "draft" | "reviewed";
+  author: string;
+  reviewer: string | null;
+}
+
+const STAFF = { "Content-Type": "application/json", "X-Requested-With": "CropDoc" };
+const staffPost = <T,>(path: string, body: unknown) => request<T>(path, { method: "POST", headers: STAFF, body: JSON.stringify(body) });
+
+export const community = {
+  market: (crop?: string) =>
+    request<{ latest: MarketPriceItem[]; history: MarketPriceItem[]; crops: string[]; note: string }>(`/api/market${query({ crop })}`),
+  experts: (district?: string) => request<{ items: ExpertItem[] }>(`/api/experts${query({ district })}`),
+  myQuestions: (farmKey: string) => request<{ items: ConsultationItem[] }>("/api/consultations", { headers: { "X-Farm-Key": farmKey } }),
+  ask: (farmKey: string, fields: { question: string; crop: string; district: string; contact: string }, photos: Blob[]) => {
+    const form = new FormData();
+    for (const [key, value] of Object.entries(fields)) form.append(key, value);
+    photos.forEach((photo, i) => form.append("photos", new File([photo], `photo-${i + 1}.jpg`, { type: "image/jpeg" })));
+    return request<ConsultationItem>("/api/consultations", { method: "POST", body: form, headers: { "X-Farm-Key": farmKey } });
+  },
+};
+
+export const staff = {
+  me: () => request<{ user: StaffUser; roles: Record<string, string> }>("/api/auth/me"),
+  login: (username: string, password: string) => staffPost<{ user: StaffUser }>("/api/auth/login", { username, password }),
+  logout: () => staffPost<{ ok: boolean }>("/api/auth/logout", {}),
+  stats: () => request<AdminStats>("/api/admin/stats"),
+  users: () => request<{ items: StaffUser[]; roles: Record<string, string> }>("/api/admin/users"),
+  addUser: (body: { username: string; name: string; role: string; password: string }) => staffPost<StaffUser>("/api/admin/users", body),
+  changeUser: (id: number, body: { active?: boolean; password?: string }) => staffPost<StaffUser>(`/api/admin/users/${id}`, body),
+  addPrice: (body: Record<string, unknown>) => staffPost<MarketPriceItem>("/api/admin/market", body),
+  deletePrice: (id: number) => request<{ ok: boolean }>(`/api/admin/market/${id}`, { method: "DELETE", headers: STAFF }),
+  addExpert: (body: Record<string, unknown>) => staffPost<ExpertItem>("/api/admin/experts", body),
+  removeExpert: (id: number) => request<{ ok: boolean }>(`/api/admin/experts/${id}`, { method: "DELETE", headers: STAFF }),
+  questions: (status?: string) => request<{ items: ConsultationItem[] }>(`/api/admin/consultations${query({ status })}`),
+  answer: (id: string, answer: string) => staffPost<ConsultationItem>(`/api/admin/consultations/${id}/answer`, { answer }),
+  translations: (lang: string) => request<{ items: TranslationRow[] }>(`/api/admin/translations/${lang}`),
+  propose: (lang: string, key: string, value: string) => staffPost<{ status: string }>("/api/admin/translations", { lang, key, value }),
+  review: (lang: string, key: string, approve: boolean) => staffPost<{ status: string }>("/api/admin/translations/review", { lang, key, approve }),
+  content: () => request<{ items: ContentItem[] }>("/api/admin/content"),
+  reviewContent: (item: string, note: string) => staffPost<{ reviewed_by: string }>("/api/admin/content/review", { item, note }),
+};

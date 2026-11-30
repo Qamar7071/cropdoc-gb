@@ -22,11 +22,14 @@ import { TipsPage } from "./pages/TipsPage";
 import { WeatherPage } from "./pages/WeatherPage";
 import { GuidePage } from "./pages/GuidePage";
 import { CalendarPage } from "./pages/CalendarPage";
+import { ExpertsPage, MarketPage } from "./pages/CommunityPages";
 
 // The two chart pages load their code (and the chart library) only when opened: a smaller first download on
 // slow mobile data. Everything a farmer needs first (scan, report, assistant, crops, tips) stays in the main file.
 const DashboardPage = lazy(() => import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
 const FieldIntelPage = lazy(() => import("./pages/FieldIntelPage").then((m) => ({ default: m.FieldIntelPage })));
+// staff-only admin: farmers never download its code
+const AdminPage = lazy(() => import("./pages/AdminPage").then((m) => ({ default: m.AdminPage })));
 
 function PageLoading() {
   return (
@@ -68,6 +71,9 @@ export function App() {
             <Route path="/weather" element={<WeatherPage />} />
             <Route path="/guide" element={<GuidePage />} />
             <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/market" element={<MarketPage />} />
+            <Route path="/experts" element={<ExpertsPage />} />
+            <Route path="/admin" element={<AdminPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/library/:id" element={<DiseaseDetailPage />} />

@@ -115,6 +115,112 @@ class Translation(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class User(Base):
+    """A staff account (administrator, editor, agriculture expert or translator). Farmers need no account."""
+
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    username: Mapped[str] = mapped_column(String(40), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(80), default="")
+    role: Mapped[str] = mapped_column(String(16))  # admin | editor | expert | translator
+    password_hash: Mapped[str] = mapped_column(String(200))
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class StaffSession(Base):
+    """A signed-in staff browser. Only the SHA-256 of the session cookie is stored."""
+
+    __tablename__ = "staff_sessions"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class MarketPrice(Base):
+    """One observed market price, entered by staff WITH its source. Nothing is fetched or estimated."""
+
+    __tablename__ = "market_prices"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    crop: Mapped[str] = mapped_column(String(40), index=True)
+    market: Mapped[str] = mapped_column(String(80))
+    district: Mapped[str] = mapped_column(String(40), default="")
+    price: Mapped[float]
+    unit: Mapped[str] = mapped_column(String(40))  # e.g. "per kg", "per 40 kg (maund)"
+    currency: Mapped[str] = mapped_column(String(8), default="PKR")
+    observed_on: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    source: Mapped[str] = mapped_column(String(200))
+    source_url: Mapped[str] = mapped_column(String(300), default="")
+    entered_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Expert(Base):
+    """A verified agriculture expert (added by staff with a verification note)."""
+
+    __tablename__ = "experts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(80))
+    title: Mapped[str] = mapped_column(String(120), default="")
+    organisation: Mapped[str] = mapped_column(String(120), default="")
+    district: Mapped[str] = mapped_column(String(40), index=True)
+    phone: Mapped[str] = mapped_column(String(40), default="")
+    email: Mapped[str] = mapped_column(String(120), default="")
+    languages: Mapped[str] = mapped_column(String(80), default="")
+    verification: Mapped[str] = mapped_column(String(300))  # how it was verified (required)
+    verified_on: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    verified_by: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class Consultation(Base):
+    """A farmer's question to an expert (with optional photos), answered by staff."""
+
+    __tablename__ = "consultations"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    owner: Mapped[str] = mapped_column(
+        String(64), index=True
+    )  # sha256 of the farm key (see services/farm.py)
+    district: Mapped[str] = mapped_column(String(40), default="")
+    crop: Mapped[str] = mapped_column(String(40), default="")
+    question: Mapped[str] = mapped_column(Text)
+    contact: Mapped[str] = mapped_column(String(80), default="")  # optional phone, shown to staff only
+    status: Mapped[str] = mapped_column(String(12), default="open", index=True)  # open | answered | closed
+    answer: Mapped[str] = mapped_column(Text, default="")
+    answered_by: Mapped[str] = mapped_column(String(80), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ConsultationPhoto(Base):
+    __tablename__ = "consultation_photos"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    consultation_id: Mapped[str] = mapped_column(
+        ForeignKey("consultations.id", ondelete="CASCADE"), index=True
+    )
+    image_jpeg: Mapped[bytes] = mapped_column(LargeBinary)
+
+
+class ContentReview(Base):
+    """An expert's review of one knowledge page (disease or crop): who, when, and a note."""
+
+    __tablename__ = "content_reviews"
+
+    item: Mapped[str] = mapped_column(String(120), primary_key=True)  # "disease:<class id>" or "crop:<id>"
+    reviewer: Mapped[str] = mapped_column(String(80))
+    note: Mapped[str] = mapped_column(String(500), default="")
+    reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 def init_db(db_url: str) -> sessionmaker:
     """Create the engine and tables; return a session factory."""
     engine = create_engine(db_url, connect_args={"check_same_thread": False}, future=True)

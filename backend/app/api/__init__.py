@@ -3,7 +3,10 @@
 from fastapi import APIRouter
 
 from app.api import (
+    admin,
     assistant,
+    auth,
+    community,
     contribute,
     crops,
     diseases,
@@ -29,6 +32,9 @@ for module in (
     weather,
     farm,
     i18n,
+    community,
+    auth,
+    admin,
     field_intel,
     contribute,
 ):

@@ -8,7 +8,7 @@ from __future__ import annotations
 import time
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_diseases, get_inference, get_quality, get_session, get_settings
@@ -54,8 +54,16 @@ def validate_choice(value: str | None, allowed: list[str], field: str) -> str | 
     raise HTTPException(422, f"Unknown {field} '{value}'. Allowed: {', '.join(allowed)}")
 
 
+def _count(request: Request, kind: str, status: str) -> None:
+    """Scanner outcome counters for the admin page (started at server start)."""
+    metrics = getattr(request.app.state, "metrics", None)
+    if metrics is not None:
+        metrics.add(f"scanner.{kind}.{status}")
+
+
 @router.post("/predict", response_model=PredictResponse)
 async def predict(
+    request: Request,
     image: UploadFile = File(..., description="Leaf photo, JPG or PNG, max 5 MB."),
     crop_hint: str | None = Form(None, description="Optional crop name; only that crop's classes compete."),
     district: str | None = Form(None, description="Optional Gilgit-Baltistan district."),
@@ -83,6 +91,7 @@ async def predict(
         # never show (or store) a disease for a photo that cannot be analysed reliably
         result["status"] = "retake_photo"
 
+    _count(request, "photo", result["status"])
     scan_id = None
     if save and result["status"] != "retake_photo":
         scan_id = history.save_scan(session, result, clean, district_name).id
@@ -117,6 +126,7 @@ LIVE_HEATMAP_SIZE = (112, 112)
 
 @router.post("/predict/live", response_model=LivePredictResponse)
 async def predict_live(
+    request: Request,
     image: UploadFile = File(..., description="One camera frame (JPEG/PNG), ideally a ~384 px square."),
     crop_hint: str | None = Form(None, description="Optional crop name; only that crop's classes compete."),
     settings: Settings = Depends(get_settings),
@@ -141,6 +151,7 @@ async def predict_live(
     quality = quality_limits.assess(clean)
     if not quality["ok"]:
         result["status"] = "retake_photo"
+    _count(request, "live", result["status"])
     heat = gradcam.heatmap_rgba(result["cam"], LIVE_HEATMAP_SIZE)
     return LivePredictResponse(
         status=result["status"],

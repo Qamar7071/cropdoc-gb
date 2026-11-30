@@ -350,3 +350,25 @@ no apricot guidance was written. **Calendar:** for each crop, the eight stages o
 storage) with lines from the crop page and the FAO-based tips (each labelled with its origin), plus the farmer's own
 dates from My Farm. Month-by-month dates for Gilgit-Baltistan are PENDING: they change with altitude and need a
 verified local source.
+
+## 2026-11-30 · D37 Staff accounts and roles (farmers still need no account)
+The brief asks for an admin dashboard "with proper authentication and role-based authorization". Only **staff**
+sign in: administrator (everything), editor (market prices, experts, content reviews, approving translations),
+agriculture expert (answering farmers' questions), translator (proposing text). Passwords are stored as salted
+**scrypt** hashes; the session cookie is random, httpOnly and SameSite=Strict, and only its SHA-256 is stored; every
+change needs the `X-Requested-With: CropDoc` header (other sites cannot add it); sign-in is rate-limited (10/min/IP).
+The first administrator comes from `CROPDOC_ADMIN_USERNAME`/`CROPDOC_ADMIN_PASSWORD` (environment only, never in the
+repository); the e2e suite uses a random password per run. Nobody can approve their own translation, and an
+administrator cannot switch off their own account. The admin page is a separate download (farmers never load it).
+
+## 2026-11-30 · D38 Market prices, expert directory and questions: entered by people, never invented
+**Market:** there is no reliable public price feed for Gilgit-Baltistan markets, so prices are entered by staff with a
+named source (and optional link) and the date they were seen; the page shows the latest price per market, the history,
+and says plainly that these are not live data. Empty → "No verified prices yet". **Experts:** listed only when staff
+add them with a phone or e-mail and a note on how they were verified; hiding keeps the record. Empty → advice to
+contact the district extension office. **Questions:** farmers ask with up to 3 photos, identified only by their
+phone's farm key (D32); the optional phone number is shown to staff only; the answer shows the expert's name.
+**Monitoring:** lasting numbers come from the database (scans, feedback, questions); scanner outcomes and assistant
+answers (including AI failures) are counted since the server started. **Verified:** pytest for every rule above and
+an e2e run of the whole loop (empty pages → staff add sourced data → farmer sees it; question → answer; translator
+proposes Shina → another person approves → it appears in the app).

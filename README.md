@@ -228,6 +228,11 @@ trusted on *real* field photos, which is why the field study comes first.
   stages with your own dates from My Farm (GB month-by-month dates PENDING: they depend on altitude).
 - **Languages:** English and Urdu; Shina and Balti can be chosen but show Urdu with a "translation pending" notice until
   qualified translators add reviewed text (never machine-made).
+- **Market rates and expert support:** prices only from named sources entered by staff (never invented; the page says
+  when there are none), a directory of verified agriculture experts, and questions to experts with photos and answers.
+- **Admin (`/admin`, staff only):** sign-in with roles (administrator, editor, expert, translator) for market prices,
+  experts, farmers' questions, translation review, content review, staff accounts and usage monitoring. Set
+  `CROPDOC_ADMIN_USERNAME` and `CROPDOC_ADMIN_PASSWORD` before the first start to create the first administrator.
 - **Offline:** the app, farming knowledge and reports you opened work without internet, as does My Farm. Scanning and
   the assistant need the server; the app says so clearly.
 - **Live Scan:** point the camera at a leaf and the answer appears on screen within about a second, with a scan box

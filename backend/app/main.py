@@ -22,9 +22,11 @@ from app.config import Settings, with_writable_storage
 from app.db import init_db
 from app.ratelimit import RateLimitMiddleware
 from app.services.assistant import Assistant, AssistantConfig
+from app.services.auth import ensure_bootstrap_admin
 from app.services.crops import CropLibrary
 from app.services.diseases import DiseaseLibrary
 from app.services.inference import InferenceService
+from app.services.metrics import Metrics
 from app.services.quality import QualityThresholds
 from app.services.weather import WeatherService
 
@@ -75,7 +77,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         RateLimitMiddleware,
         per_minute=settings.farm_rate_limit_per_minute,
-        paths=("/api/farm/sync", "/api/farm/photos"),
+        paths=("/api/farm/sync", "/api/farm/photos", "/api/consultations"),
+        trust_proxy_headers=settings.trust_proxy_headers,
+    )
+    app.add_middleware(
+        RateLimitMiddleware,
+        per_minute=settings.login_rate_limit_per_minute,
+        paths=("/api/auth/login",),
         trust_proxy_headers=settings.trust_proxy_headers,
     )
     app.include_router(api_router, prefix="/api")
@@ -101,6 +109,10 @@ def ensure_ready(app: FastAPI) -> None:
         settings = with_writable_storage(app.state.settings)
         app.state.settings = settings
         app.state.session_factory = init_db(settings.db_url)
+        with app.state.session_factory() as session:
+            if ensure_bootstrap_admin(session, settings.admin_username, settings.admin_password):
+                logger.info("created the first administrator account '%s'", settings.admin_username)
+        app.state.metrics = Metrics()
         app.state.inference = InferenceService.load(settings.model_dir)
         app.state.diseases = DiseaseLibrary.load(settings.diseases_file)
         app.state.crops = CropLibrary.load(settings.crops_file, settings.tips_file)

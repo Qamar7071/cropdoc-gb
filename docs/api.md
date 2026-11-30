@@ -7,9 +7,9 @@ Base URL when running locally: `http://127.0.0.1:8000`. Interactive OpenAPI docs
 
 ### `GET /api/health`
 ```json
-{ "status": "ok", "app_version": "1.2.0", "model_loaded": true, "model_version": "quick-mbv3l-2026-11-09",
-  "reason": null, "num_classes": 38, "thresholds_provisional": true, "temporary_storage": false,
-  "metrics": { "test_accuracy": 0.983, "test_macro_f1": 0.981, "test_n": 8145, "source": "results/quick_model/metrics.json" } }
+{ "status": "ok", "app_version": "2.0.0", "model_loaded": true, "model_version": "field-mbv3l-2026-11-26",
+  "reason": null, "num_classes": 38, "thresholds_provisional": false, "temporary_storage": false,
+  "metrics": { "test_accuracy": 0.973, "test_macro_f1": 0.967, "test_n": 8145, "field_test_accuracy": 0.681, "field_test_macro_f1": 0.678, "field_test_n": 646, …, "source": "results/field_model/comparison.json" } }
 ```
 `metrics` is copied verbatim from `models/active/model_card.json` (real measured values). When no model is
 installed: `model_loaded: false` and `reason` explains how to train one. `temporary_storage` is `true` on serverless
@@ -99,7 +99,7 @@ Response (abridged; numbers show the shape only):
   "healthy": false, "confidence": 0.97, "top3": [ … ], "disease_info": { … },
   "heatmap_png": "<base64 RGBA PNG, 112×112: Grad-CAM with transparency, drawn over the camera view>",
   "quality": { "checked": true, "ok": true, "issues": [] },
-  "crop_hint": null, "model_version": "quick-mbv3l-2026-11-09", "inference_ms": 12.3,
+  "crop_hint": null, "model_version": "field-mbv3l-2026-11-26", "inference_ms": 12.3,
   "disclaimer": "General guidance only, not a diagnosis. Please consult an agriculture expert." }
 ```
 `inference_ms` is the server time measured for this frame. The app decides what to show from several frames
@@ -164,6 +164,39 @@ Bilingual (English + Urdu) reference content for 9 important Pakistani crops, fr
   (`notice`: `ai_not_configured` or `ai_unavailable`). It never invents an answer.
   Model: `CROPDOC_ASSISTANT_MODEL` (default `claude-opus-5-5`), effort `CROPDOC_ASSISTANT_EFFORT` (default `medium`).
   Rate limit: `CROPDOC_ASSISTANT_RATE_LIMIT_PER_MINUTE` (default 20 per IP). Chats are not stored by CropDoc.
+
+## Market prices and experts (public)
+- `GET /api/market?crop=&district=` → `{latest: [...], history: [...], crops, note}`; each price has `crop, market,
+  district, price, unit, currency, observed_on, source, source_url`. Prices exist only when staff entered them with a
+  named source; an empty list means "no verified prices yet". Not live market data.
+- `GET /api/experts?district=` → `{items: [{name, title, organisation, district, phone, email, languages,
+  verification, verified_on}]}`: only active entries that staff added with a verification note.
+
+## Questions to experts (farmers, no account)
+- `POST /api/consultations` (multipart, header `X-Farm-Key`): `question` (5–2,000 characters), optional `crop`,
+  `district`, `contact` (shown to staff only), up to 3 `photos` (EXIF-free, ≤ 1280 px) → the question.
+- `GET /api/consultations` (same key) → the farmer's questions with `status` (open/answered) and `answer`,
+  `answered_by`. Photos: `GET /api/consultations/{id}/photos/{photo_id}` (the asking farm key or signed-in staff).
+
+## Staff sign-in and admin (roles)
+- `POST /api/auth/login {username, password}` sets an httpOnly, SameSite=Strict session cookie (only its SHA-256 is
+  stored); `POST /api/auth/logout`; `GET /api/auth/me`. Rate limit: `CROPDOC_LOGIN_RATE_LIMIT_PER_MINUTE` (default 10).
+- Every admin request that changes data must send `X-Requested-With: CropDoc` (blocks cross-site requests).
+- Roles: **admin** (everything, staff accounts), **editor** (market prices, experts, content reviews, approving
+  translations), **expert** (answering questions), **translator** (proposing Shina/Balti/Urdu text).
+- `GET/POST /api/admin/users`, `POST /api/admin/users/{id}` (activate/deactivate, new password) — admin.
+- `POST /api/admin/market`, `DELETE /api/admin/market/{id}` — editor. `source` is required; dates cannot be in the future.
+- `POST /api/admin/experts`, `DELETE /api/admin/experts/{id}` (hides) — editor; needs a phone or e-mail and a
+  verification note.
+- `GET /api/admin/consultations?status=`, `POST /api/admin/consultations/{id}/answer` — expert.
+- `GET /api/admin/translations/{lang}`, `POST /api/admin/translations` (always a draft) — translator;
+  `POST /api/admin/translations/review` — editor, never for one's own text.
+- `GET /api/admin/content`, `POST /api/admin/content/review` — editor or expert (who checked which page, and a note).
+- `GET /api/admin/stats` — saved scans (per day, by answer), farmer feedback, questions, prices, experts,
+  translations, and counters since the server started (scanner outcomes for photos and live frames, assistant
+  answers by mode including AI failures).
+- The first administrator is created at start-up from `CROPDOC_ADMIN_USERNAME` / `CROPDOC_ADMIN_PASSWORD`, only while
+  there is no staff account at all.
 
 ## Local-language strings (translator workflow)
 `GET /api/i18n/{lang}` for `ur` (corrections to the machine-written Urdu), `scl` (Shina) or `bft` (Balti) returns

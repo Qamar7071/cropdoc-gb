@@ -96,6 +96,9 @@ This serves on port 8000 and keeps history in the `cropdoc-data` volume. Put it 
 | `CROPDOC_ASSISTANT_EFFORT` | `medium` | how much effort Claude spends per answer (`low`, `medium`, `high`) |
 | `CROPDOC_ASSISTANT_RATE_LIMIT_PER_MINUTE` | `20` | assistant questions per IP per minute |
 | `CROPDOC_WEATHER` | `on` | `off` hides the weather (no calls to Open-Meteo) |
+| `CROPDOC_ADMIN_USERNAME`, `CROPDOC_ADMIN_PASSWORD` | not set | creates the first staff administrator at start-up (only while no staff account exists). Use a long password, set it as a **secret**, and change it after the first sign-in at `/admin` |
+| `CROPDOC_LOGIN_RATE_LIMIT_PER_MINUTE` | `10` | staff sign-in attempts per IP per minute |
+| `CROPDOC_FARM_RATE_LIMIT_PER_MINUTE` | `120` | My Farm sync, farm photos and questions to experts per IP per minute |
 
 ## Privacy (read before sharing a link)
 - **Live Scan frames are never stored.** Only "Save & full report" and the photo scanner (with "Save" ticked)
