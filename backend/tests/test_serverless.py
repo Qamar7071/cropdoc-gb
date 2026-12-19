@@ -215,3 +215,45 @@ def test_vercel_config_pins_the_settings_that_dashboards_can_override():
         config["outputDirectory"] == "public" and (ROOT / "public").is_dir()
     )  # FastAPI preset's static folder
     assert "npm ci" in config["buildCommand"] and "npm run build" in config["buildCommand"]
+
+
+def _vercel_ignores(rel_path: str) -> str | None:
+    """The .vercelignore line that drops `rel_path` from the upload, or None (gitignore rules, enough for our file)."""
+    from fnmatch import fnmatch
+
+    parts = rel_path.split("/")
+    for line in (ROOT / ".vercelignore").read_text().splitlines():
+        pattern = line.strip()
+        if not pattern or pattern.startswith("#") or pattern.startswith("!"):
+            continue
+        body = pattern.strip("/")
+        if pattern.startswith("/") or "/" in body:  # anchored: matches from the project root only
+            if any(fnmatch("/".join(parts[:i]), body) for i in range(1, len(parts) + 1)):
+                return line
+        elif any(fnmatch(part, body) for part in parts):  # bare name: matches a folder or file at any depth
+            return line
+    return None
+
+
+def test_vercel_upload_keeps_the_files_the_app_reads():
+    """A bare `data` line once dropped backend/app/data: the live library, crops, tips and report advice were empty."""
+    needed = [
+        "index.py",
+        "backend/app/main.py",
+        "backend/app/data/diseases.json",
+        "backend/app/data/diseases_ur.json",
+        "backend/app/data/crops.json",
+        "backend/app/data/tips.json",
+        "models/active/model.onnx",
+        "models/active/model_card.json",
+        "frontend/src/main.tsx",
+        "frontend/public/sw.js",
+    ]
+    for rel in needed:
+        assert (ROOT / rel).exists(), rel
+        assert _vercel_ignores(rel) is None, (
+            f"{rel} is dropped by .vercelignore line {_vercel_ignores(rel)!r}"
+        )
+    # and the big folders really stay out
+    for rel in ("data/plantvillage/x.jpg", "ml/src/cropdoc/train.py", "frontend/node_modules/react/index.js"):
+        assert _vercel_ignores(rel) is not None, rel

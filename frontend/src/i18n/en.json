@@ -647,5 +647,10 @@
   "upload.tipOne": "One leaf, showing the spots",
   "upload.tipSteady": "Hold still so it is sharp",
   "upload.tipsTitle": "For the best result",
-  "about.photoCredits": "Photo credits"
+  "about.photoCredits": "Photo credits",
+  "home.exploreTitle": "Everything for your farm",
+  "home.exploreLead": "Tools and guidance made for the valleys of Gilgit-Baltistan.",
+  "home.calendarBody": "Crop stages through the year",
+  "home.previewCaption": "Example leaf photo",
+  "home.activityEmpty": "Nothing here yet. Scan a leaf or add your first field, and your activity will show here."
 }

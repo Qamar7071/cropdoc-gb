@@ -4,7 +4,7 @@ import { Languages } from "lucide-react";
 
 import { LANGS, useI18n } from "../i18n";
 
-export function LanguagePicker({ variant = "buttons" }: { variant?: "buttons" | "select" }) {
+export function LanguagePicker({ variant = "buttons", tone = "light" }: { variant?: "buttons" | "select"; tone?: "light" | "glass" }) {
   const { t, lang, setLang } = useI18n();
   if (variant === "select")
     return (
@@ -27,22 +27,38 @@ export function LanguagePicker({ variant = "buttons" }: { variant?: "buttons" | 
         </select>
       </label>
     );
+  // Segmented control: four equal columns so it never wraps onto a second row on a phone.
+  const glass = tone === "glass";
   return (
-    <div className="flex flex-wrap overflow-hidden rounded-xl border border-gray-300" role="group" aria-label={t("home.language")}>
-      {LANGS.map((l) => (
-        <button
-          key={l.code}
-          type="button"
-          onClick={() => setLang(l.code)}
-          aria-pressed={lang === l.code}
-          title={l.pending ? t("lang.pending") : l.name}
-          className={`min-h-11 px-3 font-semibold ${lang === l.code ? "bg-brand-700 text-white" : "bg-white text-gray-800"} ${l.code === "en" ? "" : "urdu"}`}
-          data-testid={`welcome-lang-${l.code}`}
-        >
-          {l.native}
-          {l.pending && <span className="ms-1 align-super text-[10px]">*</span>}
-        </button>
-      ))}
+    <div
+      className={`grid w-full grid-cols-4 gap-1 rounded-2xl p-1 sm:w-auto ${glass ? "bg-white/10 ring-1 ring-white/20 backdrop-blur-md" : "bg-gray-100 ring-1 ring-line"}`}
+      role="group"
+      aria-label={t("home.language")}
+    >
+      {LANGS.map((l) => {
+        const active = lang === l.code;
+        const tones = glass
+          ? active
+            ? "bg-white text-brand-900 shadow-sm"
+            : "text-white/85 hover:bg-white/10 hover:text-white"
+          : active
+            ? "bg-white text-brand-800 shadow-sm ring-1 ring-line"
+            : "text-gray-700 hover:text-gray-900";
+        return (
+          <button
+            key={l.code}
+            type="button"
+            onClick={() => setLang(l.code)}
+            aria-pressed={active}
+            title={l.pending ? t("lang.pending") : l.name}
+            className={`flex min-h-10 items-center justify-center rounded-xl px-3 text-sm font-semibold whitespace-nowrap transition-colors ${tones} ${l.code === "en" ? "" : "urdu leading-none"}`}
+            data-testid={`welcome-lang-${l.code}`}
+          >
+            {l.native}
+            {l.pending && <span className="ms-0.5 align-super text-[10px] opacity-70">*</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }

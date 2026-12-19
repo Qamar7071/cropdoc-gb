@@ -226,6 +226,20 @@ def test_disease_library(make_client):
     assert client.get("/api/diseases/Nope").status_code == 404
 
 
+def test_disease_photos_fall_back_to_the_frontend_source_folder(make_client, tmp_path):
+    """Without a built app (Vite dev server, some serverless bundles) the photos are read from frontend/public."""
+    from app.services.diseases import slug
+
+    folder = tmp_path / "web" / "public" / "library" / slug("Potato___Early_blight")
+    folder.mkdir(parents=True)
+    (folder / "1.jpg").write_bytes(b"jpg")
+    client = make_client(frontend_dist=tmp_path / "web" / "dist")  # dist itself does not exist
+    detail = client.get("/api/diseases/Potato___Early_blight").json()
+    assert detail["images"] == [f"/library/{folder.name}/1.jpg"]
+    listed = client.get("/api/diseases", params={"crop": "Potato"}).json()["items"]
+    assert listed[0]["image"] == f"/library/{folder.name}/1.jpg"
+
+
 def test_field_intelligence_pending_then_ready(make_client, tmp_path):
     results = tmp_path / "results"
     client = make_client(results_dir=results)

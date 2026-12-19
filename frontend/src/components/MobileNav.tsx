@@ -9,7 +9,7 @@ import { LanguagePicker } from "./LanguagePicker";
 import { DistrictSelect } from "./TopBar";
 
 const itemClass = ({ isActive }: { isActive: boolean }) =>
-  `relative flex min-h-14 flex-1 flex-col items-center justify-end gap-1 py-2 text-[11px] font-semibold transition-colors ${isActive ? "text-brand-700" : "text-gray-500 hover:text-gray-800"}`;
+  `relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-end gap-1 py-2 text-[11px] leading-none font-semibold whitespace-nowrap transition-colors ${isActive ? "text-brand-700" : "text-gray-500 hover:text-gray-800"}`;
 
 export function MobileNav() {
   const { t } = useI18n();
@@ -43,7 +43,7 @@ export function MobileNav() {
                 >
                   <ScanLine className="h-7 w-7 text-white" aria-hidden="true" />
                 </span>
-                <span className={`mt-0.5 text-[11px] font-bold ${isActive ? "text-brand-800" : "text-brand-700"}`}>{t("nav.scan")}</span>
+                <span className={`mt-1 text-[11px] leading-none font-bold whitespace-nowrap ${isActive ? "text-brand-800" : "text-brand-700"}`}>{t("nav.scan")}</span>
               </>
             )}
           </NavLink>

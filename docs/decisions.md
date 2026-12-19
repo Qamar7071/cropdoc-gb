@@ -372,3 +372,19 @@ phone's farm key (D32); the optional phone number is shown to staff only; the an
 answers (including AI failures) are counted since the server started. **Verified:** pytest for every rule above and
 an e2e run of the whole loop (empty pages → staff add sourced data → farmer sees it; question → answer; translator
 proposes Shina → another person approves → it appears in the app).
+
+## 2026-12-20 · D39 Deployed site had no disease library, crops or tips; home page redesigned
+**Bug:** `.vercelignore` listed a bare `data`, which (gitignore rules) also matched `backend/app/data`, so
+`diseases.json`, `diseases_ur.json`, `crops.json` and `tips.json` never reached Vercel: the live library, crop pages,
+tips and the report's care guidance came back empty (since v1.1.1). Root-only folders are now anchored (`/data`, `/ml`, …)
+and `test_vercel_upload_keeps_the_files_the_app_reads` fails if a needed file is dropped again. Disease reference photos
+are also read from `frontend/public/library` when no built `frontend/dist` is present (Vite dev server, serverless
+bundles), tested in `test_disease_photos_fall_back_to_the_frontend_source_folder`.
+**Home:** one job first (scan), then a calm order: hero with greeting, language and the two ways to scan, plus a real
+PlantVillage test photo in a scanner frame (no result or confidence drawn on it); three photo cards and one even grid
+of shortcuts (phones swipe the photo cards); weather next to the farmer's own activity (one empty state instead of
+three empty cards; weather notes are no longer repeated in a separate alerts card); Know the signs and tips are left
+out when the server has no data instead of showing empty frames; model numbers move to a dark research band (same
+measured values and field warning). The duplicate How it works / Recent scans cards were removed from Home (still on
+the scanner page). The language picker is a 4-column segmented control so it never wraps on a phone; bottom-bar labels
+no longer wrap. Verified: tsc/eslint, vitest, backend pytest, e2e farmer + farm specs (EN and UR, 390 px no sideways scroll).

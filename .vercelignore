@@ -1,15 +1,17 @@
 # Keep the Vercel upload small: only the web app, the model and the result files it reads.
+# A leading "/" matters: a bare "data" would also drop backend/app/data (diseases, crops, tips) from the upload,
+# and the deployed library, crop pages, tips and report guidance would come back empty (D39).
 .venv
-data
-ml
-design
-dist
-docs
-scripts
-results/ui
-backend/tests
-frontend/node_modules
-frontend/dist
-frontend/test-results
-.github
+/data
+/ml
+/design
+/dist
+/docs
+/scripts
+/results/ui
+/backend/tests
+/frontend/node_modules
+/frontend/dist
+/frontend/test-results
+/.github
 *.ipynb

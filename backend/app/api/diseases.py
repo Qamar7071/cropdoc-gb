@@ -15,15 +15,19 @@ IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 
 
 def _images(dist: Path, class_id: str) -> list[str]:
-    """Reference photos shipped with the frontend under /library/<slug>/ (public URLs)."""
-    folder = dist / "library" / slug(class_id)
-    if not folder.is_dir():
-        return []
-    return [
-        f"/library/{folder.name}/{p.name}"
-        for p in sorted(folder.iterdir())
-        if p.suffix.lower() in IMAGE_SUFFIXES
-    ]
+    """Reference photos shipped with the frontend under /library/<slug>/ (public URLs).
+
+    Looks in the built app first (frontend/dist), then in its source folder (frontend/public, the dist folder's
+    sibling): the Vite dev server and some serverless bundles have the photos only there."""
+    for root in (dist, dist.parent / "public"):
+        folder = root / "library" / slug(class_id)
+        if folder.is_dir():
+            return [
+                f"/library/{folder.name}/{p.name}"
+                for p in sorted(folder.iterdir())
+                if p.suffix.lower() in IMAGE_SUFFIXES
+            ]
+    return []
 
 
 @router.get("/diseases")
