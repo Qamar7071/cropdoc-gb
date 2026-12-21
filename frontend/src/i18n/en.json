@@ -652,5 +652,6 @@
   "home.exploreLead": "Tools and guidance made for the valleys of Gilgit-Baltistan.",
   "home.calendarBody": "Crop stages through the year",
   "home.previewCaption": "Example leaf photo",
-  "home.activityEmpty": "Nothing here yet. Scan a leaf or add your first field, and your activity will show here."
+  "home.activityEmpty": "Nothing here yet. Scan a leaf or add your first field, and your activity will show here.",
+  "errors.pageLoad": "This page could not be opened. Check your connection and try again."
 }

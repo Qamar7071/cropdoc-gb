@@ -68,6 +68,8 @@ What is different on Vercel (the app handles all of it):
 - The first request after a quiet period starts a new copy (the model loads in a few seconds); after that, live
   frames are answered quickly.
 - Every live frame is one function call; the free plan's monthly limits are generous for personal use.
+- On a slow connection the first visit shows a loading screen while the app downloads; later visits open from the
+  phone's copy (D40). To check caching: `curl -s -o /dev/null -D - <url>/assets/<file>` twice, `x-vercel-cache` becomes `HIT`.
 
 If the site shows an error, open `https://<project>.vercel.app/api/health`: when start-up failed, its `reason`
 says why (the app keeps running and reports problems instead of crashing). If the app could not even load, the page

@@ -5,6 +5,7 @@ import { BrowserRouter } from "react-router";
 
 import { App } from "./App";
 import { I18nProvider } from "./i18n";
+import { preloadPages } from "./pages/lazyPages";
 import "@fontsource-variable/inter/wght.css";
 import "@fontsource-variable/plus-jakarta-sans/wght.css";
 import "@fontsource/noto-nastaliq-urdu/arabic-400.css";
@@ -34,5 +35,8 @@ createRoot(document.getElementById("root")!).render(
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    // then fetch the other pages quietly, once the service worker can keep them; not when the phone saves data
+    const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!saveData) void navigator.serviceWorker.ready.then(() => setTimeout(() => void preloadPages(), 2000));
   });
 }

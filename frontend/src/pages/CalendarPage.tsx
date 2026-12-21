@@ -14,7 +14,7 @@ import { useI18n } from "../i18n";
 import { api, type Bilingual, type CropDetail, type Tip } from "../lib/api";
 import { formatDate } from "../lib/format";
 import { useFarm } from "../state/farm";
-import { ACTIVITY_ICONS } from "./FarmPage";
+import { ACTIVITY_ICONS } from "../components/activityIcons";
 
 type Stage = { id: string; icon: LucideIcon; tips: string[]; care: RegExp | null };
 

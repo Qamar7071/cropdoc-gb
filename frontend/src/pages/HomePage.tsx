@@ -45,7 +45,7 @@ import { asNumber, formatDate, percent } from "../lib/format";
 import { PHOTOS } from "../lib/photos";
 import { useFarm } from "../state/farm";
 import { LanguagePicker } from "../components/LanguagePicker";
-import { ACTIVITY_ICONS } from "./FarmPage";
+import { ACTIVITY_ICONS } from "../components/activityIcons";
 
 /** Measured model numbers from /api/model (model_card.json). `tone="dark"` for the research band. */
 export function KeyFacts({ tone = "light" }: { tone?: "light" | "dark" }) {

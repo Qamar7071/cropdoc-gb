@@ -9,9 +9,44 @@
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>CropDoc GB · AI Disease Scanner</title>
+    <!-- Loading screen: arrives inside this small page, so a slow connection shows it at once instead of a blank
+         page while the app downloads (D40). React replaces it. English and Urdu are both written here because the
+         translation files are part of the app that is still loading. -->
+    <style>
+      body { margin: 0; }
+      .splash { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; box-sizing: border-box; background: #f6f4ee; color: #1b1c18; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; text-align: center; }
+      .splash-mark { width: 72px; height: 72px; padding: 14px; box-sizing: border-box; border-radius: 20px; background: #124a33; }
+      .splash-name { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+      .splash-name b { color: #1d7a4e; }
+      .splash-bar { width: 160px; height: 4px; border-radius: 4px; overflow: hidden; background: #e2f5e8; }
+      .splash-bar i { display: block; width: 40%; height: 100%; border-radius: 4px; background: #1d7a4e; animation: splash-move 1.3s ease-in-out infinite alternate; }
+      .splash p { margin: 0; font-size: 15px; line-height: 1.7; color: #5d5a51; }
+      /* the phone's own font: the app's rule for lang="ur" would download the large Urdu font before the app itself */
+      .splash span { font-family: inherit; line-height: inherit; }
+      .splash-slow { opacity: 0; animation: splash-show 0.4s ease-out 8s forwards; }
+      .splash-slow a { color: #17613f; font-weight: 600; }
+      @keyframes splash-move { to { transform: translateX(150%); } }
+      @keyframes splash-show { to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .splash-bar i { animation: none; width: 100%; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="splash" role="status">
+        <svg class="splash-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M24 44C12 40 5 30 6 14c11 1 19 8 19 20 0 4-0.5 7-1 10z" fill="#c6ecd4" />
+          <path d="M25 44c1-15 8-27 19-32 2 15-5 27-19 32z" fill="#ffffff" />
+        </svg>
+        <div class="splash-name">CropDoc <b>GB</b></div>
+        <div class="splash-bar" aria-hidden="true"><i></i></div>
+        <p>Loading… · <span lang="ur" dir="rtl">لوڈ ہو رہا ہے</span></p>
+        <p class="splash-slow">
+          Slow connection, please wait.<br /><span lang="ur" dir="rtl">انٹرنیٹ سست ہے، براہِ کرم انتظار کریں۔</span><br />
+          <a href="">Try again · <span lang="ur" dir="rtl">دوبارہ کوشش کریں</span></a>
+        </p>
+        <noscript><p>CropDoc GB needs JavaScript. Please switch it on in your browser.</p></noscript>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

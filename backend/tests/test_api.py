@@ -276,3 +276,31 @@ def test_spa_fallback_and_api_404(make_client, tmp_path):
     client = make_client(frontend_dist=dist)
     assert "CropDoc" in client.get("/history/abc").text
     assert client.get("/api/nope").status_code == 404
+
+
+def test_web_app_files_can_be_cached_but_pages_stay_fresh(make_client, tmp_path):
+    """Slow connections: hashed files are kept for a year, pages always ask for the newest, a 404 is never kept."""
+    dist = tmp_path / "dist"
+    for folder in ("assets", "photos"):
+        (dist / folder).mkdir(parents=True)
+    (dist / "index.html").write_text("<html>CropDoc</html>")
+    (dist / "sw.js").write_text("// worker")
+    (dist / "assets" / "index-abc123.js").write_text("1")
+    (dist / "photos" / "a.webp").write_bytes(b"x")
+    client = make_client(frontend_dist=dist)
+
+    script = client.get("/assets/index-abc123.js")
+    assert (
+        "immutable" in script.headers["cache-control"]
+        and "max-age=31536000" in script.headers["cache-control"]
+    )
+    assert script.headers["vercel-cdn-cache-control"] == "max-age=31536000"
+    assert "max-age=86400" in client.get("/photos/a.webp").headers["cache-control"]
+    for page in ("/", "/scanner", "/sw.js"):
+        assert client.get(page).headers["cache-control"] == "public, max-age=0, must-revalidate", page
+    missing = client.get("/assets/old-build.js")
+    assert missing.status_code == 404 and "immutable" not in missing.headers.get("cache-control", "")
+    assert "vercel-cdn-cache-control" not in missing.headers
+    assert (
+        "vercel-cdn-cache-control" not in client.get("/api/health").headers
+    )  # answers from the API are never kept

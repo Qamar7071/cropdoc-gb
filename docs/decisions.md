@@ -388,3 +388,21 @@ out when the server has no data instead of showing empty frames; model numbers m
 measured values and field warning). The duplicate How it works / Recent scans cards were removed from Home (still on
 the scanner page). The language picker is a 4-column segmented control so it never wraps on a phone; bottom-bar labels
 no longer wrap. Verified: tsc/eslint, vitest, backend pytest, e2e farmer + farm specs (EN and UR, 390 px no sideways scroll).
+
+## 2026-12-21 · D40 "It does not run on Vercel": 20 seconds of blank page on a slow connection
+**Report:** the owner reported that the live site does not run, while the deployment, API and scans all worked. **Cause:** measured
+with a real browser on the owner's connection, the page stayed empty for about 20 s on the first visit and 16 s on the
+second: nothing was drawn until one 202 kB (gzip) script with every page in it had arrived, and the server told browsers
+and Vercel's CDN not to keep any file without asking again.
+**Now:** (1) a small bilingual loading screen is inside `index.html` itself, and the stylesheet comes after it, so it
+shows with the first small answer; after 8 s it says the connection is slow and offers a retry. (2) Home is first
+(about 151 kB gzip); the other pages are separate files, fetched quietly afterwards (`lazyPages.ts`; not when the phone
+saves data). (3) Files under `/assets` are kept for a year (their names change with their content), photos for a day,
+and Vercel's CDN may answer from its copy (`Vercel-CDN-Cache-Control`; each deployment starts empty). API answers are
+never kept. (4) Service worker v6: the saved app page is stored only together with its script and style files; a page
+that takes longer than 3 s opens from the phone's copy; "not found" answers are no longer saved (one could leave the app
+blank until the cache was cleared). (5) A page that cannot be downloaded shows a retry button, not an empty screen.
+**Measured** (same local connection limit for both builds, 300 ms delay, first visit): at 50 kB/s something is visible
+after 0.4 s (before 5.5 s) and the scan button after 4.5 s (before 5.7 s); at 20 kB/s 0.5 s (before 12.0 s) and 9.6 s
+(before 12.1 s). A slow connection is still slow; it no longer looks broken. Tests: `e2e/slow.spec.ts`, and
+`test_web_app_files_can_be_cached_but_pages_stay_fresh`.

@@ -3,27 +3,22 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
-  Bug,
   Camera,
   CheckCircle2,
   CloudOff,
   Copy,
-  Droplets,
-  FlaskConical,
   KeyRound,
-  NotebookPen,
   Pencil,
   Plus,
   RefreshCw,
   Sprout,
   Trash2,
   UserRound,
-  Wheat,
-  type LucideIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
+import { ACTIVITY_ICONS } from "../components/activityIcons";
 import { PageShell } from "../components/PageShell";
 import { PHOTOS } from "../lib/photos";
 import { Button, Card, Skeleton } from "../components/ui";
@@ -40,7 +35,6 @@ import {
   restoreFarmKey,
   today,
   type ActivityData,
-  type ActivityType,
   type AreaUnit,
   type FarmCrop,
   type FarmRecord,
@@ -52,16 +46,6 @@ import { compressPhoto } from "../lib/files";
 import { formatDate } from "../lib/format";
 import { DISTRICTS } from "../state/district";
 import { useFarm } from "../state/farm";
-
-export const ACTIVITY_ICONS: Record<ActivityType, LucideIcon> = {
-  planting: Sprout,
-  irrigation: Droplets,
-  fertilizer: FlaskConical,
-  disease: Bug,
-  photo: Camera,
-  harvest: Wheat,
-  note: NotebookPen,
-};
 
 const SYNC_TONE: Record<SyncState, string> = {
   synced: "bg-brand-100 text-brand-800",
